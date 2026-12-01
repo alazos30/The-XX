@@ -1,36 +1,17 @@
-# The-XX
-The XX
-Tagline: Una de las bandas electrónicas con el sonido limpio y más blablabla
+# The XX — experiencia audiovisual
 
-Descripción: Una mirada al interior de la banda, conocélos y escúchalos,  Siente como si fuera la primera vez
+Micrositio interactivo inspirado en The xx. Presenta una bienvenida y una navegación por los universos visuales de Olliver, Romie y Jamie. Cada integrante tiene un sketch propio hecho en p5.js que reacciona al micrófono o a un archivo de audio local.
 
-CTA: (Call TO Action) Verboo que invite a, ejemplo: Escucha, conoce, observa
+## Ejecutar
 
-Foto de cada integrante 1920x1080
+Abre `index.html` en un navegador. Para habilitar el micrófono, sirve la carpeta desde `localhost` o HTTPS; los navegadores bloquean el acceso al micrófono en páginas servidas por HTTP sin cifrar. También puedes elegir un archivo de audio desde cada perfil. El archivo se procesa en el navegador y no se sube.
 
-Olliver
-Canción: Hideous (Trata sobre VIH)
-Sensación:  Shock, alto impacto emocional, solidaridad.
-Gótico
-Formas:
-Cuadradas
-Beige
-Negro
-Blanco
+## Estructura
 
-Romie
-Canción: Strong
-Sensación: Alivio, Fuerza, Energía
-Repetitiva
-Radial
-Verde Neón
-Azul Neón
-Rosa Neón
+- `index.html`: contenido, navegación y puntos de montaje de los sketches.
+- `css/style.css`: sistema visual, perfiles y adaptación móvil.
+- `js/cosa.js`: audio compartido, controles y dibujos p5.js en modo instancia.
 
-Jamie
-Canción: Life
-Sensación: Alegría, energía, ganas de bailar
-Rápido
-Líneas
-Blanco
-Negro
+Los sketches usan el mismo `AudioContext` y `AnalyserNode`; al entrar en pantalla se activa el dibujo correspondiente y los que quedan fuera se pausan. Olliver responde con contraste y cuadrados, Romie con anillos radiales repetitivos, y Jamie con líneas de movimiento rápido.
+
+La página carga p5.js y las fuentes desde CDN, por lo que necesita conexión a internet para cargar esas dependencias.

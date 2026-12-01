@@ -1,11 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="Una experiencia audiovisual interactiva inspirada en The xx.">
+  <title>The XX — Sonido electrónico limpio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    
+  <header class="site-header" id="top">
+    <a class="wordmark" href="#inicio" aria-label="The XX, inicio">THE<span>XX</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="#integrantes">Integrantes</a>
+      <a href="#olliver">Olliver</a>
+      <a href="#romie">Romie</a>
+      <a href="#jamie">Jamie</a>
+    </nav>
+    <span class="header-index">EXPERIENCIA SONORA <i></i></span>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span>01 / 04</span> UNA EXPERIENCIA AUDIOVISUAL</p>
+        <h1 id="hero-title">The <span>XX</span></h1>
+        <p class="hero-tagline">Sonido electrónico limpio</p>
+        <p class="hero-description">Siéntelos como si fuera<br>la primera vez.</p>
+        <a class="button button-light" href="#integrantes">Conoce a la banda <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
+        <div class="hero-cross">×</div>
+        <div class="hero-coordinate">51°30' N<br>00°07' W</div>
+        <div class="hero-vertical">LISTEN<br>IN CLOSE</div>
+      </div>
+      <div class="hero-foot"><span>LONDRES, UK</span><span>2005 — ∞</span><span>DESLIZA PARA EXPLORAR ↓</span></div>
+    </section>
+
+    <section class="members" id="integrantes" aria-labelledby="members-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / LOS INTEGRANTES</p><h2 id="members-title">Tres formas<br>de sentir.</h2></div>
+        <p class="section-intro">Una banda, tres universos. Entra en cada uno y deja que el sonido transforme la imagen.</p>
+      </div>
+      <div class="member-grid">
+        <a class="member-card card-olliver" href="#olliver">
+          <span class="card-number">01</span><span class="card-mark mark-square" aria-hidden="true"></span>
+          <span class="card-bottom"><span><small>SHOCK · SOLIDARIDAD</small><strong>Olliver</strong></span><span class="card-arrow">↗</span></span>
+        </a>
+        <a class="member-card card-romie" href="#romie">
+          <span class="card-number">02</span><span class="card-mark mark-orbit" aria-hidden="true"></span>
+          <span class="card-bottom"><span><small>ALIVIO · FUERZA</small><strong>Romie</strong></span><span class="card-arrow">↗</span></span>
+        </a>
+        <a class="member-card card-jamie" href="#jamie">
+          <span class="card-number">03</span><span class="card-mark mark-lines" aria-hidden="true"></span>
+          <span class="card-bottom"><span><small>ALEGRÍA · MOVIMIENTO</small><strong>Jamie</strong></span><span class="card-arrow">↗</span></span>
+        </a>
+      </div>
+      <p class="hint"><span>↳</span> Selecciona un nombre para entrar en su universo</p>
+    </section>
+
+    <section class="profile profile-olliver" id="olliver" data-profile="olliver" aria-labelledby="olliver-title">
+      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 01</span><span>GÓTICO · CUADRADO</span></div>
+      <div class="profile-content">
+        <div class="profile-copy">
+          <p class="eyebrow">EL IMPACTO TAMBIÉN PUEDE ABRAZAR</p>
+          <h2 id="olliver-title">Olliver<span class="period">.</span></h2>
+          <p class="track-label">ESCUCHA / <em>HIDEOUS</em></p>
+          <p class="profile-description">Un retrato íntimo que rompe el silencio alrededor del VIH. El contraste se vuelve presencia: shock, empatía y solidaridad en un mismo pulso.</p>
+          <div class="tags"><span>SHOCK</span><span>ALTO IMPACTO</span><span>SOLIDARIDAD</span></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="olliver"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
+        </div>
+        <div class="visual-wrap visual-olliver"><div class="visual-label">AUDIO REACTIVE STUDY <span>01</span></div><div class="sketch" id="sketch-olliver" aria-label="Composición reactiva de cuadrados en beige, negro y blanco"></div><div class="visual-caption">HIDEOUS — FRECUENCIA / CONTRASTE</div></div>
+      </div>
+    </section>
+
+    <section class="profile profile-romie" id="romie" data-profile="romie" aria-labelledby="romie-title">
+      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 02</span><span>REPETICIÓN · RADIAL</span></div>
+      <div class="profile-content">
+        <div class="profile-copy">
+          <p class="eyebrow">RESPIRA. ENCUENTRA TU FUERZA.</p>
+          <h2 id="romie-title">Romie<span class="period">.</span></h2>
+          <p class="track-label">ESCUCHA / <em>STRONG</em></p>
+          <p class="profile-description">Una afirmación que se repite hasta volverse certeza. Ondas de energía abren espacio para el alivio, la fuerza y el renacer.</p>
+          <div class="tags"><span>ALIVIO</span><span>FUERZA</span><span>ENERGÍA</span></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="romie"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
+        </div>
+        <div class="visual-wrap visual-romie"><div class="visual-label">AUDIO REACTIVE STUDY <span>02</span></div><div class="sketch" id="sketch-romie" aria-label="Composición reactiva radial en verde, azul y rosa neón"></div><div class="visual-caption">STRONG — REPETICIÓN / RESONANCIA</div></div>
+      </div>
+    </section>
+
+    <section class="profile profile-jamie" id="jamie" data-profile="jamie" aria-labelledby="jamie-title">
+      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 03</span><span>RÁPIDO · LINEAL</span></div>
+      <div class="profile-content">
+        <div class="profile-copy">
+          <p class="eyebrow">SUELTA EL CUERPO. SIGUE EL RITMO.</p>
+          <h2 id="jamie-title">Jamie<span class="period">.</span></h2>
+          <p class="track-label">ESCUCHA / <em>LIFE</em></p>
+          <p class="profile-description">La energía de una pista que no se queda quieta. Líneas que corren, se cruzan y convierten cada impulso en ganas de bailar.</p>
+          <div class="tags"><span>ALEGRÍA</span><span>ENERGÍA</span><span>BAILE</span></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="jamie"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
+        </div>
+        <div class="visual-wrap visual-jamie"><div class="visual-label">AUDIO REACTIVE STUDY <span>03</span></div><div class="sketch" id="sketch-jamie" aria-label="Composición reactiva de líneas rápidas en blanco y negro"></div><div class="visual-caption">LIFE — VELOCIDAD / MOVIMIENTO</div></div>
+      </div>
+    </section>
+
+    <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script src="js/cosa.js"></script>
 </body>
 </html>
