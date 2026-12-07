@@ -275,8 +275,18 @@
       dot.y += Math.cos(phase * .8 + dot.offset) * dot.speed * (1 + energy * 6);
       if (Math.abs(dot.x) > .48) dot.x *= -.95;
       if (Math.abs(dot.y) > .48) dot.y *= -.95;
-      p.noStroke(); p.fill(i % 4 === 0 ? 239 : 205, i % 4 === 0 ? 236 : 195, i % 4 === 0 ? 227 : 171, 100);
-      p.rect(p.width * (.5 + dot.x), p.height * (.5 + dot.y), 1.5 + energy * 5);
+      // Puntos más brillantes: color más claro, opacidad alta y un halo suave alrededor
+      const x = p.width * (.5 + dot.x), y = p.height * (.5 + dot.y);
+      const size = 1.5 + energy * 5;
+      const twinkle = .75 + .25 * Math.sin(phase * 6 + dot.offset * 9);
+      const bright = i % 4 === 0;
+      p.noStroke();
+      p.fill(255, 250, 235, 28 * twinkle);
+      p.rect(x - size * 1.5, y - size * 1.5, size * 4);
+      p.fill(255, 250, 235, 60 * twinkle);
+      p.rect(x - size * .5, y - size * .5, size * 2);
+      p.fill(bright ? 255 : 245, bright ? 253 : 238, bright ? 245 : 215, 235 * twinkle);
+      p.rect(x, y, size);
     });
   }
 
