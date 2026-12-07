@@ -101,3 +101,12 @@
 .reunion-player iframe{display:block;border:0;border-radius:12px}
 .reunion-note{font:9px var(--mono);letter-spacing:.08em;line-height:1.7;color:#8c8b85;margin:16px 0 0}
 @media(max-width:800px){.reunion{grid-template-columns:1fr;padding:100px 6vw 90px;gap:50px}.reunion-player iframe{height:380px}}
+
+/* ---------- El regreso: visual de los tres unidos ---------- */
+.reunion{position:relative;overflow:hidden;min-height:100vh}
+.reunion-copy,.reunion-player{position:relative;z-index:1}
+.reunion .sketch-bg{opacity:.85}
+.reunion .sketch-bg:after{background:radial-gradient(ellipse at 50% 50%,transparent 20%,rgba(0,0,0,.45) 80%),linear-gradient(90deg,rgba(0,0,0,.5),transparent 45%)}
+.reunion-player{background:rgba(10,10,9,.7);backdrop-filter:blur(4px)}
+.reunion .sketch-bg:after{background:radial-gradient(ellipse at 25% 45%,transparent 10%,rgba(0,0,0,.5) 75%)}
+.reunion .sketch-bg{opacity:.6}

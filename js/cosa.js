@@ -1,6 +1,6 @@
 (() => {
   const audio = { context: null, analyser: null, data: null, source: null, stream: null, player: null, level: 0 };
-  const profiles = ['oliver', 'romy', 'jamie'];
+  const profiles = ['oliver', 'romy', 'jamie', 'reunion'];
 
   function setStatus(profile, message) {
     const element = document.querySelector(`#${profile} .audio-status`);
@@ -90,6 +90,7 @@
 
   async function useMicrophone(profile, button) {
     disconnectSource();
+    if (music) music.pause(); // al activar el micrófono se pausa la música
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audio.stream = stream;
@@ -241,6 +242,7 @@
       if (profile === 'oliver') drawOliver(p, energy, phase, particles, center);
       if (profile === 'romy') drawRomy(p, energy, phase, center);
       if (profile === 'jamie') drawJamie(p, energy, phase);
+      if (profile === 'reunion') drawReunion(p, energy);
     };
   };
 
@@ -320,6 +322,62 @@
     }
     requestAnimationFrame(animateHero);
   })();
+
+  // ---------- El regreso: los tres universos unidos ----------
+  // Cuadrados (Oliver) dibujados con ondas (Jamie XX) en blanco y negro,
+  // centrados en el título "Tres caminos que vuelven a encontrarse".
+  const reunion = { energy: 0, travel: 0, grow: 0, last: 0 };
+  const NEON = [[255, 255, 255], [205, 205, 200], [150, 150, 146]]; // blanco y grises sobre negro
+
+  function waveSquare(p, half, travel, amp, freq) {
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    const normals = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    const samples = 56; // puntos por lado
+    p.beginShape();
+    for (let side = 0; side < 4; side++) {
+      const [ax, ay] = corners[side], [bx, by] = corners[(side + 1) % 4], [nx, ny] = normals[side];
+      for (let i = 0; i < samples; i++) {
+        const u = i / samples;
+        // la onda se apaga cerca de las esquinas para que el cuadrado se lea limpio
+        const fade = Math.sin(Math.PI * u);
+        const dist = (side + u) * half * 2;
+        const w = Math.sin(dist * freq - travel) * amp * fade;
+        p.vertex((ax + (bx - ax) * u) * half + nx * w, (ay + (by - ay) * u) * half + ny * w);
+      }
+    }
+    p.endShape(p.CLOSE);
+  }
+
+  function drawReunion(p, energy) {
+    const now = p.millis() * .001;
+    const dt = Math.min(now - (reunion.last || now), .05);
+    reunion.last = now;
+    reunion.energy += (energy - reunion.energy) * .06;
+    const e = reunion.energy;
+    reunion.travel += dt * (1.4 + e * 4);   // las ondas recorren el contorno
+    reunion.grow += dt * (.12 + e * .35);   // los cuadrados se repiten hacia afuera
+
+    const c = nameCenter(p, 'reunion');
+    const unit = Math.min(p.width, p.height);
+    const count = 9, gap = unit * .075;
+
+    p.blendMode(p.BLEND);
+    p.background(10, 10, 9, 200);
+    p.push(); p.translate(c.x, c.y); p.rotate(Math.sin(now * .2) * .08);
+    p.noFill(); // sin mezcla aditiva: las líneas no se suman ni brillan
+    for (let k = 0; k < count; k++) {
+      const step = (k + reunion.grow) % count;          // repetición radial (Romy)
+      const half = unit * .07 + step * gap * (1 + e * .35);
+      const life = 1 - step / count;                     // se desvanecen al alejarse
+      const col = NEON[k % 3]; // cada cuadrado conserva su color: sin parpadeos
+      p.stroke(col[0], col[1], col[2], 18 + life * 70 + e * 30);
+      p.strokeWeight(.6 + life * .7 + e * .6);
+      const amp = (3 + e * 22) * (.5 + life);
+      waveSquare(p, half, reunion.travel + k * .9, amp, .045 / (1 + step * .12));
+    }
+    p.pop();
+    p.blendMode(p.BLEND);
+  }
 
   const jamieWave = { energy: 0, travel: 0, last: 0 };
 
