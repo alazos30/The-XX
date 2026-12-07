@@ -110,3 +110,21 @@
 .reunion-player{background:rgba(10,10,9,.7);backdrop-filter:blur(4px)}
 .reunion .sketch-bg:after{background:radial-gradient(ellipse at 25% 45%,transparent 10%,rgba(0,0,0,.5) 75%)}
 .reunion .sketch-bg{opacity:.6}
+
+/* ---------- Teléfono: inicio centrado con la foto debajo de "The XX" ---------- */
+@media(max-width:600px){
+  .hero{height:auto;max-height:none;min-height:100svh;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:96px 6vw 80px}
+  .hero-copy{display:contents}
+  .hero .eyebrow{order:1;margin-bottom:22px}
+  .hero .eyebrow span{margin-right:10px}
+  .hero h1{order:2;margin:0 0 6px;font-size:24vw}
+  .hero-art{order:3;position:relative;inset:auto;right:auto;top:auto;width:78vw;height:auto;aspect-ratio:1;opacity:1;margin:0 0 26px}
+  .hero-ring{width:78vw}
+  .ring-two{width:62vw}
+  .hero-photo{width:50vw}
+  .hero-coordinate,.hero-vertical{display:none}
+  .hero-tagline{order:4}
+  .hero-description{order:5;margin-bottom:28px}
+  .hero .button{order:6;align-self:center;gap:24px}
+  .hero-foot{justify-content:center;gap:22px;left:6vw;right:6vw;bottom:24px}
+}
