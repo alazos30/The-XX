@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -28,7 +28,8 @@
 
   <header class="site-header" id="top">
     <a class="wordmark" href="#inicio" aria-label="The XX, inicio">THE<span>XX</span></a>
-    <nav aria-label="Navegación principal">
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <nav id="main-nav" aria-label="Navegación principal">
       <a href="#banda">La banda</a>
       <a href="#integrantes">Integrantes</a>
       <a href="#oliver">Oliver</a>
@@ -63,7 +64,7 @@
         <p class="eyebrow">02 / LA BANDA</p>
         <h2 id="about-title">Tres amigos.<br>Un mismo silencio.</h2>
         <div class="about-text">
-          <p>The XX nació de una amistad. Oliver Sim, Romy Madley Croft y Jamie XX se conocieron en la escuela, en Londres, y empezaron a hacer música juntos casi en secreto: pocas notas, voces que se susurran y espacios vacíos que dicen tanto como el sonido.</p>
+          <p>The XX nació de una amistad. Oliver Sim, Romy Madley Croft y Jamie XX se conocieron en la escuela, en Londres; empezaron a hacer música juntos casi en secreto: pocas notas, voces que se susurran y espacios vacíos que dicen tanto como el sonido.</p>
           <p>De ahí viene su sonido electrónico limpio y minimalista. Íntimo, nocturno, honesto. Canciones que no gritan: se acercan, te abrazan y te hacen sentirlos como si fuera la primera vez.</p>
           <p>Con el tiempo, cada uno siguió su propio camino e hizo su propio álbum. Oliver convirtió el shock en solidaridad, Romy encontró alivio y fuerza en la repetición, y Jamie XX llevó la energía a la pista de baile. Tres universos que nacen del mismo lugar.</p>
         </div>
@@ -195,6 +196,6 @@
     <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><div class="closing-end"><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></div></section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-  <script src="js/cosa.js?v=8"></script>
+  <script src="js/cosa.js?v=9"></script>
 </body>
 </html>

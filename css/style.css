@@ -129,3 +129,46 @@
   .hero-foot{justify-content:center;gap:22px;left:6vw;right:6vw;bottom:24px}
 }
 .profile-photo{inset:0 0 35px}
+
+/* ---------- Menú de tres rayas (móvil) ---------- */
+.menu-toggle{display:none}
+@media(max-width:800px){
+  .site-header{z-index:45}
+  .menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:6px;width:44px;height:44px;margin-right:-10px;padding:10px;background:none;border:0;cursor:pointer;position:relative;z-index:2}
+  .menu-toggle span{display:block;height:1.5px;width:100%;background:var(--paper);transition:transform .3s,opacity .2s}
+  .menu-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+  .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .menu-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+  .site-header nav{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:90px 8vw 60px;background:rgba(16,16,15,.97);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .site-header nav.is-open{opacity:1;visibility:visible}
+  .site-header nav a,.site-header nav a:hover{font:300 clamp(28px,8vw,40px) var(--sans);letter-spacing:-.04em;color:var(--paper)}
+  .site-header nav a{transform:translateY(10px);transition:transform .35s,color .2s}
+  .site-header nav.is-open a{transform:none}
+  .site-header nav a:active{color:#cab99e}
+  body.menu-open{overflow:hidden}
+}
+
+/* Menú de tres rayas fijo durante todo el recorrido */
+@media(max-width:800px){
+  .menu-toggle{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9px);right:calc(6vw - 6px);margin:0;width:44px;height:44px;padding:12px 11px;background:rgba(16,16,15,.72);border:1px solid var(--line);border-radius:50%;backdrop-filter:blur(6px);z-index:3}
+  .menu-toggle span{width:20px;margin:0 auto}
+  .menu-toggle[aria-expanded="true"]{background:transparent;border-color:transparent}
+}
+@media(max-width:520px){.menu-toggle{top:calc(env(safe-area-inset-top,0px) + 7px)}}
+
+/* ---------- Hover del menú ---------- */
+/* Pantalla grande: línea que crece desde la izquierda */
+.site-header nav a{position:relative;padding:6px 0}
+.site-header nav a:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s ease}
+.site-header nav a:hover,.site-header nav a:focus-visible{color:#fff}
+.site-header nav a:hover:after,.site-header nav a:focus-visible:after{transform:scaleX(1);transform-origin:left}
+
+/* Menú de tres rayas: la palabra se ilumina, se desplaza y aparece una flecha */
+@media(max-width:800px){
+  .site-header nav a{padding:4px 0;transition:transform .35s,color .25s,letter-spacing .35s,opacity .25s}
+  .site-header nav a:after{height:1.5px;bottom:-2px;background:#cab99e}
+  .site-header nav a:before{content:"↗";position:absolute;right:-34px;top:50%;font-size:.6em;color:#cab99e;opacity:0;transform:translate(-8px,-50%);transition:opacity .3s,transform .3s}
+  .site-header nav a:hover,.site-header nav a:focus-visible,.site-header nav a:active{color:#cab99e;letter-spacing:-.01em}
+  .site-header nav a:hover:before,.site-header nav a:focus-visible:before,.site-header nav a:active:before{opacity:1;transform:translate(0,-50%)}
+  .site-header nav:hover a:not(:hover){opacity:.45}
+}

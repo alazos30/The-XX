@@ -427,3 +427,20 @@
 
   if (window.p5) profiles.forEach(profile => new p5(baseSketch(profile), document.getElementById(`sketch-${profile}`)));
 })();
+
+// ---------- Menú de tres rayas (móvil) ----------
+(() => {
+  const button = document.getElementById('menu-toggle');
+  const nav = document.getElementById('main-nav');
+  if (!button || !nav) return;
+  const setOpen = open => {
+    nav.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  button.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 800) setOpen(false); });
+})();
