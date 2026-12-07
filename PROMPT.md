@@ -7,7 +7,7 @@ CTA: Conoce a la banda
 
 Nav: De inicio pon una pantalla dividida en 3, el nombre será un link que te lleve a un apartado, donde podrá verse detalle de cada integrante.
 Construye un apartado para cada personaje considerando las siguientes características individuales.
-Olliver
+Oliver
 Canción: Hideous (Trata sobre VIH)
 Sensación:  Shock, alto impacto emocional, solidaridad.
 Gótico
@@ -17,7 +17,7 @@ Beige
 Negro
 Blanco
 
-Romie
+Romy
 Canción: Strong
 Sensación: Alivio, Fuerza, Energía
 Repetitiva

@@ -1,6 +1,6 @@
 (() => {
   const audio = { context: null, analyser: null, data: null, source: null, stream: null, player: null, level: 0 };
-  const profiles = ['olliver', 'romie', 'jamie'];
+  const profiles = ['oliver', 'romy', 'jamie'];
 
   function setStatus(profile, message) {
     const element = document.querySelector(`#${profile} .audio-status`);
@@ -37,7 +37,56 @@
       button.classList.remove('is-active');
       button.innerHTML = '<span class="audio-icon">◉</span> Activar micrófono';
     });
+    document.querySelectorAll('.song-button').forEach(button => {
+      button.classList.remove('is-active');
+      button.textContent = '▶ Reproducir canción';
+    });
   }
+
+  // ---------- Canción de cada artista (sound/<nombre>.mp3 o .m4a) ----------
+  function playSong(profile, button) {
+    const wasActive = button.classList.contains('is-active');
+    disconnectSource();
+    if (music) music.pause();
+    if (wasActive) { setStatus(profile, 'Canción en pausa.'); return; }
+
+    const sources = button.dataset.song.split(',');
+    const canAnalyse = /^https?:$/.test(location.protocol);
+    const player = new Audio();
+    player.loop = true;
+    audio.player = player;
+    let index = 0;
+
+    const tryNext = () => {
+      if (audio.player !== player) return;
+      if (index >= sources.length) {
+        disconnectSource();
+        setStatus(profile, `No encontré la canción. Guárdala como ${sources[0]}`);
+        return;
+      }
+      player.src = sources[index++];
+      player.play().catch(() => {});
+    };
+    player.addEventListener('error', tryNext);
+    player.addEventListener('playing', () => {
+      button.classList.add('is-active');
+      button.textContent = '❚❚ Pausar canción';
+      setStatus(profile, canAnalyse ? 'Reproduciendo. El fondo reacciona a la canción.' : 'Reproduciendo. Abre la página con un servidor local para que el fondo reaccione.');
+    });
+
+    if (canAnalyse) {
+      makeAnalyser();
+      audio.source = audio.context.createMediaElementSource(player);
+      audio.source.connect(audio.analyser);
+      audio.source.connect(audio.context.destination);
+      audio.context.resume().catch(() => {});
+    }
+    tryNext();
+  }
+
+  document.querySelectorAll('.song-button').forEach(button => {
+    button.addEventListener('click', () => playSong(button.closest('.profile').dataset.profile, button));
+  });
 
   async function useMicrophone(profile, button) {
     disconnectSource();
@@ -58,6 +107,7 @@
   function useFile(profile, file) {
     if (!file) return;
     disconnectSource();
+    if (music) music.pause();
     const player = new Audio();
     player.src = URL.createObjectURL(file);
     player.loop = true;
@@ -107,6 +157,56 @@
     });
   });
 
+  // ---------- Aviso inicial + música de fondo (sound/Intro.m4a) ----------
+  const music = document.getElementById('intro-music');
+  const modal = document.getElementById('intro-modal');
+  const toggle = document.getElementById('music-toggle');
+  let musicRouted = false;
+
+  function routeMusic() {
+    // Solo se conecta al analizador en http(s): en file:// el navegador silenciaría el audio.
+    if (musicRouted || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const node = makeAnalyser().context.createMediaElementSource(music);
+      node.connect(audio.analyser);
+      node.connect(audio.context.destination);
+      musicRouted = true;
+    } catch (_) {}
+  }
+
+  function updateToggle() {
+    toggle.textContent = music.paused ? '♪ REPRODUCIR MÚSICA' : '♪ PAUSAR MÚSICA';
+  }
+
+  function closeModal() {
+    modal.classList.add('is-hidden');
+    setTimeout(() => modal.remove(), 600);
+    toggle.hidden = false;
+    updateToggle();
+  }
+
+  if (music && modal) {
+    document.getElementById('intro-play').addEventListener('click', () => {
+      makeAnalyser();
+      routeMusic();
+      audio.context.resume().catch(() => {});
+      music.play().catch(() => {}).finally(updateToggle);
+      closeModal();
+    });
+    document.getElementById('intro-skip').addEventListener('click', closeModal);
+    toggle.addEventListener('click', () => {
+      if (music.paused) {
+        if (audio.player) disconnectSource();
+        makeAnalyser();
+        routeMusic();
+        audio.context.resume().catch(() => {});
+        music.play().catch(() => {});
+      } else music.pause();
+    });
+    music.addEventListener('play', updateToggle);
+    music.addEventListener('pause', updateToggle);
+  }
+
   const baseSketch = (profile) => (p) => {
     let active = false;
     let phase = 0;
@@ -117,7 +217,7 @@
       const canvas = p.createCanvas(parent.clientWidth, parent.clientHeight);
       canvas.elt.setAttribute('aria-hidden', 'true');
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
-      p.noiseSeed(profile === 'olliver' ? 8 : profile === 'romie' ? 22 : 36);
+      p.noiseSeed(profile === 'oliver' ? 8 : profile === 'romy' ? 22 : 36);
       particles = Array.from({ length: 34 }, (_, i) => ({
         x: p.random(-.5, .5), y: p.random(-.5, .5), speed: p.random(.002, .012), offset: i * .22,
       }));
@@ -137,15 +237,25 @@
     p.draw = () => {
       const energy = readLevel();
       phase += .005 + energy * (profile === 'jamie' ? .09 : .045);
-      if (profile === 'olliver') drawOlliver(p, energy, phase, particles);
-      if (profile === 'romie') drawRomie(p, energy, phase);
+      const center = nameCenter(p, profile);
+      if (profile === 'oliver') drawOliver(p, energy, phase, particles, center);
+      if (profile === 'romy') drawRomy(p, energy, phase, center);
       if (profile === 'jamie') drawJamie(p, energy, phase);
     };
   };
 
-  function drawOlliver(p, energy, phase, particles) {
+  // Centro del visual = posición del nombre (h2), para que la foto no lo tape.
+  function nameCenter(p, profile) {
+    const parent = document.getElementById(`sketch-${profile}`);
+    const title = document.getElementById(`${profile}-title`);
+    if (!parent || !title) return { x: p.width * .5, y: p.height * .51 };
+    const a = parent.getBoundingClientRect(), b = title.getBoundingClientRect();
+    return { x: b.left - a.left + b.width * .45, y: b.top - a.top + b.height * .5 };
+  }
+
+  function drawOliver(p, energy, phase, particles, center) {
     p.background(21, 20, 18, 230);
-    const cx = p.width * .5, cy = p.height * .51;
+    const cx = center.x, cy = center.y;
     const unit = Math.min(p.width, p.height) * (.14 + energy * .22);
     p.push(); p.translate(cx, cy); p.rotate(Math.sin(phase) * .06);
     p.noFill(); p.stroke(232, 222, 201, 165); p.strokeWeight(1);
@@ -168,9 +278,9 @@
     });
   }
 
-  function drawRomie(p, energy, phase) {
+  function drawRomy(p, energy, phase, center) {
     p.background(5, 16, 17, 75);
-    const cx = p.width * .5, cy = p.height * .51;
+    const cx = center.x, cy = center.y;
     const radius = Math.min(p.width, p.height) * (.12 + energy * .11);
     p.push(); p.translate(cx, cy); p.blendMode(p.ADD);
     for (let ring = 0; ring < 10; ring++) {
@@ -192,20 +302,59 @@
     p.pop();
   }
 
-  function drawJamie(p, energy, phase) {
-    p.background(9, 9, 9, 215);
-    p.push(); p.translate(p.width / 2, p.height / 2);
-    const count = 62;
-    for (let i = 0; i < count; i++) {
-      const y = (i / count - .5) * p.height * 1.5;
-      const sway = Math.sin(phase * (1 + i % 5 * .12) + i * .38) * (8 + energy * 85);
-      const x = sway + Math.sin(i * 9 + phase * 3) * energy * 16;
-      const speed = 18 + energy * 220;
-      p.stroke(245, 244, 239, 95 + 145 * (i % 4) / 4);
-      p.strokeWeight(i % 7 === 0 ? 2 : .7);
-      p.line(x - speed * (i % 2 ? 1 : .55), y, x + speed * (i % 2 ? .55 : 1), y + Math.sin(phase * 2 + i) * 6);
+  // ---------- Círculos del inicio reaccionan a la música ----------
+  const hero = document.getElementById('inicio');
+  const heroRings = hero ? hero.querySelectorAll('.hero-ring, .hero-photo') : [];
+  let heroVisible = true, heroLevel = 0;
+  if (hero) new IntersectionObserver(e => { heroVisible = e[0].isIntersecting; }, { threshold: .05 }).observe(hero);
+  (function animateHero() {
+    if (heroVisible && heroRings.length) {
+      heroLevel += (readLevel() - heroLevel) * .18;
+      const t = performance.now() * .001;
+      const amounts = [.32, .55, .12]; // anillo exterior, anillo interior, foto
+      heroRings.forEach((el, i) => {
+        const breathe = Math.sin(t * 1.2 + i) * .012; // respiración suave aunque no haya música
+        el.style.transform = `scale(${1 + breathe + heroLevel * amounts[i % 3]})`;
+        if (i < 2) el.style.borderColor = `rgba(239,238,233,${.12 + heroLevel * 1.2})`;
+      });
     }
-    p.pop();
+    requestAnimationFrame(animateHero);
+  })();
+
+  const jamieWave = { energy: 0, travel: 0, last: 0 };
+
+  function drawJamie(p, energy, phase) {
+    // Ondas horizontales apiladas que viajan de derecha a izquierda.
+    // Suavizado propio: la energía y la velocidad cambian poco a poco, sin saltos.
+    const now = p.millis() * .001;
+    const dt = Math.min(now - (jamieWave.last || now), .05);
+    jamieWave.last = now;
+    jamieWave.energy += (energy - jamieWave.energy) * .04;
+    const e = jamieWave.energy;
+    jamieWave.travel += dt * (.7 + e * 1.8); // velocidad acumulada → movimiento continuo
+    const travel = jamieWave.travel;
+    const t = now;
+
+    p.background(9, 9, 9, 200);
+    p.noFill();
+    const count = 34;
+    const gap = p.height / (count - 1);
+    const step = Math.max(6, p.width / 160);
+    for (let i = 0; i < count; i++) {
+      const baseY = i * gap;
+      const amp = gap * (.7 + e * 2.4) * (.6 + .4 * Math.sin(i * .45 + t * .25));
+      const freq = .006 + (i % 4) * .0012;
+      p.stroke(245, 244, 239, 70 + 150 * (i % 3) / 2 + e * 50);
+      p.strokeWeight(i % 6 === 0 ? 1.8 + e * 1.2 : .8 + e * .6);
+      p.beginShape();
+      for (let x = -step; x <= p.width + step; x += step) {
+        const y = baseY
+          + Math.sin(x * freq + travel + i * .35) * amp
+          + Math.sin(x * freq * 2.3 + travel * 1.7 - i * .2) * amp * .35;
+        p.curveVertex(x, y);
+      }
+      p.endShape();
+    }
   }
 
   if (window.p5) profiles.forEach(profile => new p5(baseSketch(profile), document.getElementById(`sketch-${profile}`)));

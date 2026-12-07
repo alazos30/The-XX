@@ -12,13 +12,29 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-box">
+      <p class="eyebrow">AVISO / EXPERIENCIA SONORA</p>
+      <h2 id="intro-title">Esta experiencia<br>suena mejor con música.</h2>
+      <p class="intro-text">Sube el volumen o ponte audífonos. Los visuales reaccionan al sonido.</p>
+      <div class="intro-actions">
+        <button class="button button-light" id="intro-play" type="button">Activar música <span aria-hidden="true">♪</span></button>
+        <button class="intro-skip" id="intro-skip" type="button">Entrar sin sonido</button>
+      </div>
+    </div>
+  </div>
+  <button class="music-toggle" id="music-toggle" type="button" hidden>♪ PAUSAR MÚSICA</button>
+  <audio id="intro-music" src="sound/Intro.m4a" loop preload="auto"></audio>
+
   <header class="site-header" id="top">
     <a class="wordmark" href="#inicio" aria-label="The XX, inicio">THE<span>XX</span></a>
     <nav aria-label="Navegación principal">
+      <a href="#banda">La banda</a>
       <a href="#integrantes">Integrantes</a>
-      <a href="#olliver">Olliver</a>
-      <a href="#romie">Romie</a>
-      <a href="#jamie">Jamie</a>
+      <a href="#oliver">Oliver</a>
+      <a href="#romy">Romy</a>
+      <a href="#jamie">Jamie XX</a>
+      <a href="#regreso">El regreso</a>
     </nav>
     <span class="header-index">EXPERIENCIA SONORA <i></i></span>
   </header>
@@ -27,92 +43,155 @@
     <section class="hero" id="inicio" aria-labelledby="hero-title">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span>01 / 04</span> UNA EXPERIENCIA AUDIOVISUAL</p>
+        <p class="eyebrow"><span>01 / 05</span> UNA EXPERIENCIA AUDIOVISUAL</p>
         <h1 id="hero-title">The <span>XX</span></h1>
         <p class="hero-tagline">Sonido electrónico limpio</p>
         <p class="hero-description">Siéntelos como si fuera<br>la primera vez.</p>
-        <a class="button button-light" href="#integrantes">Conoce a la banda <span aria-hidden="true">↘</span></a>
+        <a class="button button-light" href="#banda">Conoce a la banda <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
-        <div class="hero-cross">×</div>
+        <div class="photo-slot hero-photo" data-label="img/banda.jpg"><img src="img/banda.jpg" alt="" onerror="this.remove()"></div>
         <div class="hero-coordinate">51°30' N<br>00°07' W</div>
         <div class="hero-vertical">LISTEN<br>IN CLOSE</div>
       </div>
       <div class="hero-foot"><span>LONDRES, UK</span><span>2005 — ∞</span><span>DESLIZA PARA EXPLORAR ↓</span></div>
     </section>
 
+    <section class="about" id="banda" aria-labelledby="about-title">
+      <div class="about-intro">
+        <p class="eyebrow">02 / LA BANDA</p>
+        <h2 id="about-title">Tres amigos.<br>Un mismo silencio.</h2>
+        <div class="about-text">
+          <p>The XX nació de una amistad. Oliver Sim, Romy Madley Croft y Jamie XX se conocieron en la escuela, en Londres, y empezaron a hacer música juntos casi en secreto: pocas notas, voces que se susurran y espacios vacíos que dicen tanto como el sonido.</p>
+          <p>De ahí viene su sonido electrónico limpio y minimalista. Íntimo, nocturno, honesto. Canciones que no gritan: se acercan, te abrazan y te hacen sentirlos como si fuera la primera vez.</p>
+          <p>Con el tiempo, cada uno siguió su propio camino e hizo su propio álbum. Oliver convirtió el shock en solidaridad, Romy encontró alivio y fuerza en la repetición, y Jamie XX llevó la energía a la pista de baile. Tres universos que nacen del mismo lugar.</p>
+        </div>
+      </div>
+      <div class="band-albums">
+        <article class="band-album">
+          <div class="photo-slot album-cover" data-label="img/album-xx.jpg"><img src="img/album-xx.jpg" alt="Portada del álbum xx" onerror="this.remove()"></div>
+          <div class="album-head"><p class="eyebrow">ÁLBUM / 2009</p><h3>xx</h3><span>11 CANCIONES</span></div>
+          <ol class="tracklist"><li><span class="track-num">01</span><span class="track-name">Intro</span></li><li><span class="track-num">02</span><span class="track-name">VCR</span></li><li><span class="track-num">03</span><span class="track-name">Crystalised</span></li><li><span class="track-num">04</span><span class="track-name">Islands</span></li><li><span class="track-num">05</span><span class="track-name">Heart Skipped A Beat</span></li><li><span class="track-num">06</span><span class="track-name">Fantasy</span></li><li><span class="track-num">07</span><span class="track-name">Shelter</span></li><li><span class="track-num">08</span><span class="track-name">Basic Space</span></li><li><span class="track-num">09</span><span class="track-name">Infinity</span></li><li><span class="track-num">10</span><span class="track-name">Night Time</span></li><li><span class="track-num">11</span><span class="track-name">Stars</span></li></ol>
+        </article>
+        <article class="band-album">
+          <div class="photo-slot album-cover" data-label="img/album-coexist.jpg"><img src="img/album-coexist.jpg" alt="Portada del álbum Coexist" onerror="this.remove()"></div>
+          <div class="album-head"><p class="eyebrow">ÁLBUM / 2012</p><h3>Coexist</h3><span>11 CANCIONES</span></div>
+          <ol class="tracklist"><li><span class="track-num">01</span><span class="track-name">Angels</span></li><li><span class="track-num">02</span><span class="track-name">Chained</span></li><li><span class="track-num">03</span><span class="track-name">Fiction</span></li><li><span class="track-num">04</span><span class="track-name">Try</span></li><li><span class="track-num">05</span><span class="track-name">Reunion</span></li><li><span class="track-num">06</span><span class="track-name">Sunset</span></li><li><span class="track-num">07</span><span class="track-name">Missing</span></li><li><span class="track-num">08</span><span class="track-name">Tides</span></li><li><span class="track-num">09</span><span class="track-name">Unfold</span></li><li><span class="track-num">10</span><span class="track-name">Swept Away</span></li><li><span class="track-num">11</span><span class="track-name">Our Song</span></li></ol>
+        </article>
+        <article class="band-album">
+          <div class="photo-slot album-cover" data-label="img/album-i-see-you.jpg"><img src="img/album-i-see-you.jpg" alt="Portada del álbum I See You" onerror="this.remove()"></div>
+          <div class="album-head"><p class="eyebrow">ÁLBUM / 2017</p><h3>I See You</h3><span>10 CANCIONES</span></div>
+          <ol class="tracklist"><li><span class="track-num">01</span><span class="track-name">Dangerous</span></li><li><span class="track-num">02</span><span class="track-name">Say Something Loving</span></li><li><span class="track-num">03</span><span class="track-name">Lips</span></li><li><span class="track-num">04</span><span class="track-name">A Violent Noise</span></li><li><span class="track-num">05</span><span class="track-name">Performance</span></li><li><span class="track-num">06</span><span class="track-name">Replica</span></li><li><span class="track-num">07</span><span class="track-name">Brave for You</span></li><li><span class="track-num">08</span><span class="track-name">On Hold</span></li><li><span class="track-num">09</span><span class="track-name">I Dare You</span></li><li><span class="track-num">10</span><span class="track-name">Test Me</span></li></ol>
+        </article>
+      </div>
+    </section>
+
     <section class="members" id="integrantes" aria-labelledby="members-title">
       <div class="section-heading">
-        <div><p class="eyebrow">02 / LOS INTEGRANTES</p><h2 id="members-title">Tres formas<br>de sentir.</h2></div>
+        <div><p class="eyebrow">03 / LOS INTEGRANTES</p><h2 id="members-title">Tres formas<br>de sentir.</h2></div>
         <p class="section-intro">Una banda, tres universos. Entra en cada uno y deja que el sonido transforme la imagen.</p>
       </div>
       <div class="member-grid">
-        <a class="member-card card-olliver" href="#olliver">
-          <span class="card-number">01</span><span class="card-mark mark-square" aria-hidden="true"></span>
-          <span class="card-bottom"><span><small>SHOCK · SOLIDARIDAD</small><strong>Olliver</strong></span><span class="card-arrow">↗</span></span>
+        <a class="member-card card-oliver" href="#oliver">
+          <span class="card-number">01</span><span class="photo-slot card-photo" data-label="img/oliver.jpg"><img src="img/oliver.jpg" alt="Oliver" onerror="this.remove()"></span>
+          <span class="card-bottom"><span><small>SHOCK · SOLIDARIDAD</small><strong>Oliver</strong></span><span class="card-arrow">↗</span></span>
         </a>
-        <a class="member-card card-romie" href="#romie">
-          <span class="card-number">02</span><span class="card-mark mark-orbit" aria-hidden="true"></span>
-          <span class="card-bottom"><span><small>ALIVIO · FUERZA</small><strong>Romie</strong></span><span class="card-arrow">↗</span></span>
+        <a class="member-card card-romy" href="#romy">
+          <span class="card-number">02</span><span class="photo-slot card-photo" data-label="img/romy.jpg"><img src="img/romy.jpg" alt="Romy" onerror="this.remove()"></span>
+          <span class="card-bottom"><span><small>ALIVIO · FUERZA</small><strong>Romy</strong></span><span class="card-arrow">↗</span></span>
         </a>
         <a class="member-card card-jamie" href="#jamie">
-          <span class="card-number">03</span><span class="card-mark mark-lines" aria-hidden="true"></span>
-          <span class="card-bottom"><span><small>ALEGRÍA · MOVIMIENTO</small><strong>Jamie</strong></span><span class="card-arrow">↗</span></span>
+          <span class="card-number">03</span><span class="photo-slot card-photo" data-label="img/jamie.jpg"><img src="img/jamie.jpg" alt="Jamie XX" onerror="this.remove()"></span>
+          <span class="card-bottom"><span><small>ALEGRÍA · MOVIMIENTO</small><strong>Jamie XX</strong></span><span class="card-arrow">↗</span></span>
         </a>
       </div>
       <p class="hint"><span>↳</span> Selecciona un nombre para entrar en su universo</p>
     </section>
 
-    <section class="profile profile-olliver" id="olliver" data-profile="olliver" aria-labelledby="olliver-title">
-      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 01</span><span>GÓTICO · CUADRADO</span></div>
+    <section class="profile profile-oliver" id="oliver" data-profile="oliver" aria-labelledby="oliver-title">
+      <div class="sketch sketch-bg" id="sketch-oliver" aria-label="Composición reactiva de cuadrados en beige, negro y blanco"></div>
+      <div class="profile-meta"><span>04 / 05</span><span>UNIVERSO 01</span><span>GÓTICO · CUADRADO</span></div>
       <div class="profile-content">
         <div class="profile-copy">
           <p class="eyebrow">EL IMPACTO TAMBIÉN PUEDE ABRAZAR</p>
-          <h2 id="olliver-title">Olliver<span class="period">.</span></h2>
+          <h2 id="oliver-title">Oliver<span class="period">.</span></h2>
           <p class="track-label">ESCUCHA / <em>HIDEOUS</em></p>
           <p class="profile-description">Un retrato íntimo que rompe el silencio alrededor del VIH. El contraste se vuelve presencia: shock, empatía y solidaridad en un mismo pulso.</p>
           <div class="tags"><span>SHOCK</span><span>ALTO IMPACTO</span><span>SOLIDARIDAD</span></div>
-          <div class="audio-controls"><button class="audio-button" data-audio="olliver"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <div class="song-player"><button class="song-button" type="button" data-song="sound/oliver.mp3,sound/oliver.m4a">▶ Reproducir canción</button><span class="song-file">sound/oliver.mp3</span></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="oliver"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
-        <div class="visual-wrap visual-olliver"><div class="visual-label">AUDIO REACTIVE STUDY <span>01</span></div><div class="sketch" id="sketch-olliver" aria-label="Composición reactiva de cuadrados en beige, negro y blanco"></div><div class="visual-caption">HIDEOUS — FRECUENCIA / CONTRASTE</div></div>
+        <div class="visual-wrap visual-oliver"><div class="visual-label">RETRATO <span>01</span></div><div class="photo-slot profile-photo" data-label="img/oliver-perfil.jpg"><img src="img/oliver-perfil.jpg" alt="Retrato de Oliver" onerror="this.remove()"></div><div class="visual-caption">HIDEOUS — FRECUENCIA / CONTRASTE</div></div>
+      </div>
+      <div class="album">
+        <div class="album-head"><p class="eyebrow">ÁLBUM / 2022</p><h3>Hideous Bastard</h3><span>10 CANCIONES</span></div>
+        <ol class="tracklist"><li class="is-current"><span class="track-num">01</span><span class="track-name">Hideous</span></li><li><span class="track-num">02</span><span class="track-name">Romance With a Memory</span></li><li><span class="track-num">03</span><span class="track-name">Sensitive Child</span></li><li><span class="track-num">04</span><span class="track-name">Never Here</span></li><li><span class="track-num">05</span><span class="track-name">Unreliable Narrator</span></li><li><span class="track-num">06</span><span class="track-name">Saccharine</span></li><li><span class="track-num">07</span><span class="track-name">Confident Man</span></li><li><span class="track-num">08</span><span class="track-name">GMT</span></li><li><span class="track-num">09</span><span class="track-name">Fruit</span></li><li><span class="track-num">10</span><span class="track-name">Run the Credits</span></li></ol>
       </div>
     </section>
 
-    <section class="profile profile-romie" id="romie" data-profile="romie" aria-labelledby="romie-title">
-      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 02</span><span>REPETICIÓN · RADIAL</span></div>
+    <section class="profile profile-romy" id="romy" data-profile="romy" aria-labelledby="romy-title">
+      <div class="sketch sketch-bg" id="sketch-romy" aria-label="Composición reactiva radial en verde, azul y rosa neón"></div>
+      <div class="profile-meta"><span>04 / 05</span><span>UNIVERSO 02</span><span>REPETICIÓN · RADIAL</span></div>
       <div class="profile-content">
         <div class="profile-copy">
           <p class="eyebrow">RESPIRA. ENCUENTRA TU FUERZA.</p>
-          <h2 id="romie-title">Romie<span class="period">.</span></h2>
+          <h2 id="romy-title">Romy<span class="period">.</span></h2>
           <p class="track-label">ESCUCHA / <em>STRONG</em></p>
           <p class="profile-description">Una afirmación que se repite hasta volverse certeza. Ondas de energía abren espacio para el alivio, la fuerza y el renacer.</p>
           <div class="tags"><span>ALIVIO</span><span>FUERZA</span><span>ENERGÍA</span></div>
-          <div class="audio-controls"><button class="audio-button" data-audio="romie"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <div class="song-player"><button class="song-button" type="button" data-song="sound/romy.mp3,sound/romy.m4a">▶ Reproducir canción</button><span class="song-file">sound/romy.mp3</span></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="romy"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
-        <div class="visual-wrap visual-romie"><div class="visual-label">AUDIO REACTIVE STUDY <span>02</span></div><div class="sketch" id="sketch-romie" aria-label="Composición reactiva radial en verde, azul y rosa neón"></div><div class="visual-caption">STRONG — REPETICIÓN / RESONANCIA</div></div>
+        <div class="visual-wrap visual-romy"><div class="visual-label">RETRATO <span>02</span></div><div class="photo-slot profile-photo" data-label="img/romy-perfil.jpg"><img src="img/romy-perfil.jpg" alt="Retrato de Romy" onerror="this.remove()"></div><div class="visual-caption">STRONG — REPETICIÓN / RESONANCIA</div></div>
+      </div>
+      <div class="album">
+        <div class="album-head"><p class="eyebrow">ÁLBUM / 2023</p><h3>Mid Air</h3><span>11 CANCIONES</span></div>
+        <ol class="tracklist"><li><span class="track-num">01</span><span class="track-name">Loveher</span></li><li><span class="track-num">02</span><span class="track-name">Weightless</span></li><li><span class="track-num">03</span><span class="track-name">The Sea</span></li><li><span class="track-num">04</span><span class="track-name">One Last Try</span></li><li><span class="track-num">05</span><span class="track-name">DMC</span></li><li class="is-current"><span class="track-num">06</span><span class="track-name">Strong</span></li><li><span class="track-num">07</span><span class="track-name">Twice</span></li><li><span class="track-num">08</span><span class="track-name">Did I</span></li><li><span class="track-num">09</span><span class="track-name">Mid Air</span></li><li><span class="track-num">10</span><span class="track-name">Enjoy Your Life</span></li><li><span class="track-num">11</span><span class="track-name">She's On My Mind</span></li></ol>
       </div>
     </section>
 
     <section class="profile profile-jamie" id="jamie" data-profile="jamie" aria-labelledby="jamie-title">
-      <div class="profile-meta"><span>03 / 04</span><span>UNIVERSO 03</span><span>RÁPIDO · LINEAL</span></div>
+      <div class="sketch sketch-bg" id="sketch-jamie" aria-label="Composición reactiva de ondas que avanzan de derecha a izquierda"></div>
+      <div class="profile-meta"><span>04 / 05</span><span>UNIVERSO 03</span><span>RÁPIDO · ONDAS</span></div>
       <div class="profile-content">
         <div class="profile-copy">
           <p class="eyebrow">SUELTA EL CUERPO. SIGUE EL RITMO.</p>
-          <h2 id="jamie-title">Jamie<span class="period">.</span></h2>
+          <h2 id="jamie-title">Jamie XX<span class="period">.</span></h2>
           <p class="track-label">ESCUCHA / <em>LIFE</em></p>
-          <p class="profile-description">La energía de una pista que no se queda quieta. Líneas que corren, se cruzan y convierten cada impulso en ganas de bailar.</p>
+          <p class="profile-description">La energía de una pista que no se queda quieta. Ondas que corren de derecha a izquierda y convierten cada impulso en ganas de bailar.</p>
           <div class="tags"><span>ALEGRÍA</span><span>ENERGÍA</span><span>BAILE</span></div>
+          <div class="song-player"><button class="song-button" type="button" data-song="sound/jamie.mp3,sound/jamie.m4a">▶ Reproducir canción</button><span class="song-file">sound/jamie.mp3</span></div>
           <div class="audio-controls"><button class="audio-button" data-audio="jamie"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
-        <div class="visual-wrap visual-jamie"><div class="visual-label">AUDIO REACTIVE STUDY <span>03</span></div><div class="sketch" id="sketch-jamie" aria-label="Composición reactiva de líneas rápidas en blanco y negro"></div><div class="visual-caption">LIFE — VELOCIDAD / MOVIMIENTO</div></div>
+        <div class="visual-wrap visual-jamie"><div class="visual-label">RETRATO <span>03</span></div><div class="photo-slot profile-photo" data-label="img/jamie-perfil.jpg"><img src="img/jamie-perfil.jpg" alt="Retrato de Jamie XX" onerror="this.remove()"></div><div class="visual-caption">LIFE — ONDAS / MOVIMIENTO</div></div>
+      </div>
+      <div class="album">
+        <div class="album-head"><p class="eyebrow">ÁLBUM / 2024</p><h3>In Waves</h3><span>12 CANCIONES</span></div>
+        <ol class="tracklist"><li><span class="track-num">01</span><span class="track-name">Wanna</span></li><li><span class="track-num">02</span><span class="track-name">Treat Each Other Right</span></li><li><span class="track-num">03</span><span class="track-name">Waited All Night <small>con Romy, Oliver Sim y The xx</small></span></li><li><span class="track-num">04</span><span class="track-name">Baddy On The Floor <small>con Honey Dijon</small></span></li><li><span class="track-num">05</span><span class="track-name">Dafodil <small>con Kelsey Lu, John Glacier y Panda Bear</small></span></li><li><span class="track-num">06</span><span class="track-name">Still Summer</span></li><li class="is-current"><span class="track-num">07</span><span class="track-name">Life <small>con Robyn</small></span></li><li><span class="track-num">08</span><span class="track-name">The Feeling I Get From You</span></li><li><span class="track-num">09</span><span class="track-name">Breather</span></li><li><span class="track-num">10</span><span class="track-name">All You Children <small>con The Avalanches</small></span></li><li><span class="track-num">11</span><span class="track-name">Every Single Weekend (Interlude)</span></li><li><span class="track-num">12</span><span class="track-name">Falling Together <small>con Oona Doherty</small></span></li></ol>
       </div>
     </section>
 
-    <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></section>
+    <section class="reunion" id="regreso" aria-labelledby="reunion-title">
+      <div class="reunion-copy">
+        <p class="eyebrow">05 / 05 — EL REGRESO</p>
+        <h2 id="reunion-title">Tres caminos<br>que vuelven<br>a encontrarse.</h2>
+        <p class="reunion-lead">Se fueron cada uno por su lado y volvieron distintos. Más fuertes, más libres, más ellos.</p>
+        <p>Oliver aprendió a convertir el shock en un abrazo. Romy encontró alivio y fuerza en cada repetición. Jamie XX llevó la energía hasta la pista de baile. Ahora esos tres universos regresan al mismo lugar donde empezó todo: una amistad, pocas notas y mucho silencio.</p>
+        <p>Lo que viene es la misma intimidad de siempre, pero con todo lo que crecieron por separado: voces que se susurran, ritmos que invitan a moverse y canciones que se sienten como si fuera la primera vez.</p>
+        <a class="button button-light" href="https://open.spotify.com/playlist/4XV7YMP3GpmT7qFtim8kvE" target="_blank" rel="noopener">Escucha el viaje en Spotify <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="reunion-player">
+        <div class="visual-label">UN VIAJE MUSICAL <span>XX · SOLISTAS</span></div>
+        <iframe title="Playlist de The XX en Spotify" src="https://open.spotify.com/embed/playlist/4XV7YMP3GpmT7qFtim8kvE?utm_source=generator&amp;theme=0" width="100%" height="452" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <p class="reunion-note">Los tres álbumes de The XX y canciones de Oliver, Romy y Jamie XX, en un solo recorrido.</p>
+      </div>
+    </section>
+
+    <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><div class="closing-end"><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></div></section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
   <script src="js/cosa.js"></script>
