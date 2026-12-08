@@ -86,3 +86,7 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Que las tres rayas se queden visibles durante todo el recorrido.
 16. **Hover del menú**
     - Agregar un efecto al pasar el mouse, en el menú de tres rayas y en el menú normal de pantalla grande.
+17. **Easter egg**
+    - Al picar la foto de la banda del inicio, se abre una zona secreta con un visual audioreactivo que combina los tres universos de manera fluida, como magia.
+18. **Canciones en la zona secreta**
+    - Poder cambiar entre las 4 canciones (Intro, Oliver, Romy y Jamie XX) dentro de la zona secreta.

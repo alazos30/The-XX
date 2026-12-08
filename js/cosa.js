@@ -425,6 +425,204 @@
     }
   }
 
+  // ---------- Easter egg: zona secreta (clic en la foto de la banda) ----------
+  // Un solo visual que se transforma sin cortes entre los tres universos:
+  // cuadrado beige (Oliver) → anillos neón (Romy) → ondas blancas (Jamie XX).
+  const secret = document.getElementById('secret');
+  const secretPhoto = document.querySelector('.hero-photo');
+  const secretNames = ['secret-oliver', 'secret-romy', 'secret-jamie'].map(id => document.getElementById(id));
+  let secretSketch = null, secretOpen = false;
+
+  const mixColor = (w, cols) => [0, 1, 2].map(c => w[0] * cols[0][c] + w[1] * cols[1][c] + w[2] * cols[2][c]);
+
+  const secretP5 = (p) => {
+    const st = { e: 0, t: 0, travel: 0, grow: 0, last: 0, sparks: [] };
+
+    p.setup = () => {
+      p.createCanvas(window.innerWidth, window.innerHeight).elt.setAttribute('aria-hidden', 'true');
+      p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+      st.sparks = Array.from({ length: 90 }, () => ({
+        a: p.random(p.TWO_PI), r: p.random(.05, .75), s: p.random(.0006, .003), tw: p.random(100), z: p.random(.6, 1.6),
+      }));
+      p.background(8, 8, 8);
+    };
+    p.windowResized = () => { p.resizeCanvas(window.innerWidth, window.innerHeight); p.background(8, 8, 8); };
+
+    p.draw = () => {
+      const now = p.millis() * .001;
+      const dt = Math.min(now - (st.last || now), .05);
+      st.last = now;
+      st.e += (readLevel() - st.e) * .07;
+      const e = st.e;
+      st.t += dt * (.055 + e * .08);          // ciclo de transformación (lento y continuo)
+      st.travel += dt * (1 + e * 3.5);
+      st.grow += dt * (.18 + e * .5);
+
+      // Pesos suaves de cada universo: siempre suman 1 y nunca saltan
+      const raw = [0, 1, 2].map(i => Math.pow(.5 + .5 * Math.cos(p.TWO_PI * (st.t - i / 3)), 2.2));
+      const sum = raw[0] + raw[1] + raw[2];
+      const w = raw.map(v => v / sum);
+      secretNames.forEach((el, i) => { if (el) el.style.opacity = (.18 + w[i] * .82).toFixed(2); });
+
+      const W = p.width, H = p.height, unit = Math.min(W, H);
+      p.blendMode(p.BLEND);
+      p.noStroke(); p.fill(8, 8, 8, 34 + w[2] * 30);   // estela: deja rastro mágico
+      p.rect(0, 0, W, H);
+
+      p.push(); p.translate(W / 2, H / 2);
+      p.blendMode(p.ADD); p.noFill();
+
+      // Ondas de fondo (Jamie XX) que se desvanecen según su peso
+      if (w[2] > .02) {
+        const lines = 16, step = Math.max(10, W / 120);
+        for (let i = 0; i < lines; i++) {
+          const y0 = (i / (lines - 1) - .5) * H * .9;
+          p.stroke(245, 244, 239, (14 + e * 30) * w[2]);
+          p.strokeWeight(.8);
+          p.beginShape();
+          for (let x = -W / 2 - step; x <= W / 2 + step; x += step) {
+            p.curveVertex(x, y0 + Math.sin(x * .006 + st.travel * 1.6 + i * .4) * (10 + e * 40));
+          }
+          p.endShape();
+        }
+      }
+
+      // Forma principal: anillos que se repiten hacia afuera y cambian de figura
+      const rings = 12, samples = 180;
+      const neon = [[21, 255, 140], [0, 199, 255], [245, 54, 183]];
+      p.rotate(now * .05 + Math.sin(now * .3) * .1 * w[0]);
+      for (let k = 0; k < rings; k++) {
+        const step = (k + st.grow) % rings;
+        const life = 1 - step / rings;
+        const R = unit * (.04 + step * .038) * (1 + e * .35);
+        const col = mixColor(w, [[232, 222, 201], neon[k % 3], [245, 244, 239]]);
+        p.stroke(col[0], col[1], col[2], (30 + life * 120) * (.7 + e * .6));
+        p.strokeWeight(.7 + life * 1.3 + e);
+        const waveAmp = R * (.03 + w[2] * .16) * (.4 + e * 1.6) + w[1] * R * .02;
+        const lobes = 6 + (k % 3) * 2;
+        p.beginShape();
+        for (let s = 0; s < samples; s++) {
+          const a = s / samples * p.TWO_PI;
+          const square = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));  // Oliver
+          const shape = 1 + (square * .86 - 1) * w[0];                                    // círculo ↔ cuadrado
+          const ripple = Math.sin(a * lobes + st.travel * 1.3 - k * .6) * waveAmp;        // ondas (Jamie)
+          const pulse = Math.sin(now * 2 - k * .7) * R * .04 * w[1];                       // latido (Romy)
+          const r = R * shape + ripple + pulse;
+          p.vertex(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        p.endShape(p.CLOSE);
+      }
+
+      // Chispas que orbitan y titilan (los puntos de Oliver, ahora en todos los colores)
+      p.noStroke();
+      st.sparks.forEach((sp, i) => {
+        sp.a += sp.s * (1 + e * 6) * (i % 2 ? 1 : -1);
+        const r = unit * sp.r * (1 + Math.sin(now * .4 + sp.tw) * .06 + e * .15);
+        const x = Math.cos(sp.a) * r, y = Math.sin(sp.a) * r * (1 - w[2] * .45);
+        const tw = .5 + .5 * Math.sin(now * 3 + sp.tw);
+        const c = mixColor(w, [[255, 246, 225], neon[i % 3], [255, 255, 255]]);
+        const size = (1.2 + e * 4) * sp.z;
+        p.fill(c[0], c[1], c[2], 26 * tw); p.circle(x, y, size * 5);
+        p.fill(c[0], c[1], c[2], 200 * tw); p.circle(x, y, size);
+      });
+
+      // Núcleo de luz que late con la música
+      for (let g = 4; g > 0; g--) {
+        p.fill(255, 250, 240, (8 + e * 30) / g);
+        p.circle(0, 0, unit * (.05 + e * .14) * g);
+      }
+      p.pop();
+      p.blendMode(p.BLEND);
+    };
+  };
+
+  function openSecret(event) {
+    if (!secret || secretOpen || !window.p5) return;
+    secretOpen = true;
+    const rect = secretPhoto.getBoundingClientRect();
+    secret.style.setProperty('--x', `${rect.left + rect.width / 2}px`);
+    secret.style.setProperty('--y', `${rect.top + rect.height / 2}px`);
+    secret.hidden = false;
+    document.body.classList.add('secret-open');
+    requestAnimationFrame(() => requestAnimationFrame(() => secret.classList.add('is-open')));
+    if (!secretSketch) secretSketch = new p5(secretP5, document.getElementById('sketch-secret'));
+    else secretSketch.loop();
+    // Si no suena nada, la magia empieza con la música
+    if (music && music.paused && !audio.player && !audio.stream) {
+      makeAnalyser(); routeMusic();
+      audio.context.resume().catch(() => {});
+      music.play().catch(() => {});
+      if (toggle) toggle.hidden = false;
+    }
+    if (music && !music.paused) secretCurrent = 'intro';
+    markSecretTrack();
+    document.getElementById('secret-close').focus({ preventScroll: true });
+  }
+
+  function closeSecret() {
+    if (!secretOpen) return;
+    secretOpen = false;
+    secret.classList.remove('is-open');
+    document.body.classList.remove('secret-open');
+    setTimeout(() => {
+      if (secretOpen) return;
+      secret.hidden = true;
+      if (secretSketch) secretSketch.noLoop();
+    }, 1100);
+  }
+
+  // Selector de las 4 canciones dentro de la zona secreta
+  const secretTracks = document.querySelectorAll('.secret-track');
+  let secretCurrent = null;
+
+  function markSecretTrack() {
+    const playing = (music && !music.paused) ? 'intro' : (audio.player && !audio.player.paused ? secretCurrent : null);
+    secretTracks.forEach(b => {
+      const on = b.dataset.track === playing;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function playSecretTrack(button) {
+    const key = button.dataset.track;
+    const isPlaying = button.classList.contains('is-active');
+    disconnectSource();               // detiene micrófono o canción anterior
+    if (isPlaying) { if (music) music.pause(); secretCurrent = null; markSecretTrack(); return; }
+    makeAnalyser();
+    audio.context.resume().catch(() => {});
+    if (key === 'intro') {
+      routeMusic();
+      music.currentTime = 0;
+      music.play().catch(() => {}).finally(markSecretTrack);
+      secretCurrent = 'intro';
+      return;
+    }
+    if (music) music.pause();
+    const player = new Audio(button.dataset.src);
+    player.loop = true;
+    audio.player = player;
+    secretCurrent = key;
+    if (/^https?:$/.test(location.protocol)) {
+      audio.source = audio.context.createMediaElementSource(player);
+      audio.source.connect(audio.analyser);
+      audio.source.connect(audio.context.destination);
+    }
+    player.addEventListener('playing', markSecretTrack);
+    player.addEventListener('pause', markSecretTrack);
+    player.play().catch(() => {});
+    markSecretTrack();
+  }
+
+  secretTracks.forEach(b => b.addEventListener('click', () => playSecretTrack(b)));
+  if (music) { music.addEventListener('play', markSecretTrack); music.addEventListener('pause', markSecretTrack); }
+
+  if (secret && secretPhoto) {
+    secretPhoto.addEventListener('click', openSecret);
+    document.getElementById('secret-close').addEventListener('click', closeSecret);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSecret(); });
+  }
+
   if (window.p5) profiles.forEach(profile => new p5(baseSketch(profile), document.getElementById(`sketch-${profile}`)));
 })();
 

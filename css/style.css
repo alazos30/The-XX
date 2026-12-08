@@ -172,3 +172,40 @@
   .site-header nav a:hover:before,.site-header nav a:focus-visible:before,.site-header nav a:active:before{opacity:1;transform:translate(0,-50%)}
   .site-header nav:hover a:not(:hover){opacity:.45}
 }
+
+/* ---------- Easter egg: zona secreta ---------- */
+.hero-art .hero-photo{pointer-events:auto;cursor:pointer;transition:box-shadow .6s}
+.hero-art .hero-photo:hover{box-shadow:0 0 60px rgba(239,238,233,.22),0 0 140px rgba(120,220,255,.12)}
+.secret{position:fixed;inset:0;z-index:70;background:#080808;color:var(--paper);clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.secret.is-open{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}
+.secret-canvas{position:absolute;inset:0}
+.secret-canvas canvas{display:block}
+.secret-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:5.2vw;right:5.2vw;display:flex;justify-content:space-between;align-items:center;font:10px var(--mono);letter-spacing:.14em;color:#b9b8b2;opacity:0;transition:opacity .8s .7s}
+.secret-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(8,8,8,.6);color:var(--paper);font-size:22px;font-weight:200;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+.secret-close:hover{background:var(--paper);color:var(--ink)}
+.secret-names{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:0;right:0;display:flex;justify-content:center;gap:14px;font:11px var(--mono);letter-spacing:.24em;opacity:0;transition:opacity .8s .9s}
+.secret-names span{transition:opacity .4s}
+.secret-names i{font-style:normal;color:#5c5b56}
+.secret-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);left:16px;right:16px;margin:0;text-align:center;font:9px var(--mono);letter-spacing:.1em;color:#6f6e69;opacity:0;transition:opacity .8s 1.1s}
+.secret.is-open .secret-top,.secret.is-open .secret-names,.secret.is-open .secret-hint{opacity:1}
+body.secret-open{overflow:hidden}
+body.secret-open .music-toggle{z-index:75}
+@media(max-width:600px){.secret-names{font-size:9px;gap:8px;letter-spacing:.16em}}
+
+/* Zona secreta: selector de canciones */
+.secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+.secret-tracks{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);display:flex;justify-content:center;flex-wrap:wrap;gap:10px;opacity:0;transition:opacity .8s 1s}
+.secret.is-open .secret-tracks{opacity:1}
+.secret-track{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:150px;padding:11px 16px;background:rgba(8,8,8,.55);border:1px solid rgba(239,238,233,.22);border-radius:999px;color:#cfcec8;font:500 13px var(--sans);letter-spacing:-.01em;cursor:pointer;backdrop-filter:blur(6px);transition:background .25s,color .25s,border-color .25s}
+.secret-track small{font:8px var(--mono);letter-spacing:.16em;color:#85847e;transition:color .25s}
+.secret-track:hover{border-color:rgba(239,238,233,.6);color:#fff}
+.secret-track.is-active{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.secret-track.is-active small{color:#55544f}
+.secret-track.is-active small:after{content:" ▶";letter-spacing:0}
+.secret-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 26px)}
+@media(max-width:600px){
+  .secret-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px)}
+  .secret-track{min-width:0;border-radius:14px;padding:10px 12px;font-size:12px}
+  .secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 190px)}
+}
+.secret-top{justify-content:flex-end}
