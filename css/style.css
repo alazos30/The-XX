@@ -287,3 +287,11 @@ body.alec-open .music-toggle{z-index:75}
 .alec-photo:before{font-size:7px}
 .alec-sub{margin-bottom:16px}
 @media(max-width:600px){.alec-copy{bottom:auto;left:50%;right:auto}.alec-copy h2{font-size:19vw;margin-bottom:18px}.alec-photo{width:120px;margin-bottom:18px}.alec:after{background:radial-gradient(ellipse at 50% 50%,rgba(5,6,5,.85) 0%,rgba(5,6,5,.6) 45%,transparent 80%)}}
+/* Móvil: "About me" siempre visible y centrado (el ✦ se compensa del otro lado) */
+@media(max-width:800px){
+  .site-header nav a.nav-secret{color:rgba(239,238,233,.6);justify-content:center;padding-right:calc(.8em + 12px);font-size:clamp(28px,8vw,40px)}
+  .nav-secret b{width:.8em;text-align:center}
+  .nav-secret span,.nav-secret:hover span,.nav-secret:focus-visible span{max-width:none;opacity:1;margin-left:12px}
+  .site-header nav a.nav-secret:after{left:calc(.8em + 12px);right:calc(.8em + 12px)}
+  .site-header nav a.nav-secret:hover,.site-header nav a.nav-secret:active{color:#e85a78}
+}
