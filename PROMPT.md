@@ -109,3 +109,7 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Los puntos de Oliver se apartan del cursor; en celular, cada toque los empuja como una onda.
 26. **Lo mismo en el easter egg**
     - Las chispas de la zona secreta también esquivan el cursor y salen disparadas con un clic o toque, y luego regresan a su órbita.
+27. **Sección oculta "About me"**
+    - Un ✦ escondido en el menú abre una sección sobre Alec ("Mezclador de realidades. Experimentador de sueños.") con una echeveria de picos que nace desde el centro y gira al ritmo de la música.
+28. **About me minimalista**
+    - Solo se insinúan las puntas de los picos (verde oscuro → rojo/rosa), el centro de la planta queda en negro, el texto va centrado y hay un espacio para una foto entre el título y el resto.

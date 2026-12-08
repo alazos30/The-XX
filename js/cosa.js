@@ -796,6 +796,133 @@
   }
 
   if (window.p5) profiles.forEach(profile => new p5(baseSketch(profile), document.getElementById(`sketch-${profile}`)));
+  // ---------- Sección oculta: About me (Alec) ----------
+  // Una echeveria hecha de picos que nace desde el centro: base verde oscuro → puntas rojizas/rosas.
+  // Gira al ritmo de la música.
+  const alec = document.getElementById('alec');
+  let alecSketch = null, alecOpen = false;
+
+  const alecP5 = (p) => {
+    const st = { e: 0, rot: 0, clock: 0, last: 0, born: 0, leaves: [] };
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));     // ángulo dorado: así crecen las suculentas
+    const TOTAL = 56;
+
+    p.setup = () => {
+      p.createCanvas(window.innerWidth, window.innerHeight).elt.setAttribute('aria-hidden', 'true');
+      p.pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
+      st.leaves = Array.from({ length: TOTAL }, (_, k) => ({
+        a: k * GOLDEN, f: Math.sqrt((k + 1) / TOTAL), seed: Math.random() * 100,
+      }));
+    };
+    p.windowResized = () => p.resizeCanvas(window.innerWidth, window.innerHeight);
+    p._alecReset = () => { st.born = st.clock; st.last = 0; };
+
+    // Minimalista: la hoja es negra (tapa a las de abajo) y solo se insinúa la punta
+    function leaf(ctx, L, wd, glow) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(L * .22, -wd, L * .68, -wd * .62, L, 0);   // punta afilada: un pico
+      ctx.bezierCurveTo(L * .68, wd * .62, L * .22, wd, 0, 0);
+      ctx.closePath();
+      const fill = ctx.createLinearGradient(0, 0, L, 0);
+      fill.addColorStop(0, 'rgb(5,6,5)');
+      fill.addColorStop(.72, 'rgb(5,6,5)');
+      fill.addColorStop(1, `rgba(${Math.round(30 + 40 * glow)},14,22,1)`);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      // contorno invisible en la base → verde oscuro → rojo/rosa en la punta
+      const edge = ctx.createLinearGradient(0, 0, L, 0);
+      edge.addColorStop(0, 'rgba(40,140,90,0)');
+      edge.addColorStop(.5, 'rgba(40,140,90,0)');
+      edge.addColorStop(.78, `rgba(52,170,108,${.6 + .3 * glow})`);   // verde más brillante
+      edge.addColorStop(1, `rgba(236,72,104,${.55 + .45 * glow})`);
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    p.draw = () => {
+      const real = p.millis() * .001;
+      const dt = Math.min(real - (st.last || real), .05);
+      st.last = real; st.clock += dt;
+      const now = st.clock;
+      st.e += (readLevel() - st.e) * .08;
+      const e = st.e;
+      st.rot += dt * (.035 + e * .9);                 // gira más rápido cuando la música sube
+
+      const W = p.width, H = p.height, ctx = p.drawingContext;
+      const cx = W / 2, cy = H / 2;
+      const Lmax = Math.max(W, H) * (W < 600 ? .5 : .46) * (1 + e * .1);
+      const born = Math.min(1, (now - st.born) / 2.6);  // nace desde el centro al abrir
+
+      p.background(7, 9, 7);
+      // halo muy tenue solo alrededor de las puntas; el centro se queda negro
+      const halo = ctx.createRadialGradient(cx, cy, Lmax * .35, cx, cy, Lmax * 1.05);
+      halo.addColorStop(0, 'rgba(7,9,7,0)');
+      halo.addColorStop(.6, `rgba(232,72,104,${.03 + e * .08})`);
+      halo.addColorStop(1, 'rgba(7,9,7,0)');
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(st.rot);
+      // de afuera hacia adentro: las hojas del centro quedan encima, como en la planta real
+      for (let k = TOTAL - 1; k >= 0; k--) {
+        const lf = st.leaves[k];
+        const appear = Math.min(1, Math.max(0, born * 1.5 - lf.f * .5));
+        if (appear <= 0) continue;
+        const grow = 1 - Math.pow(1 - appear, 3);
+        const beat = 1 + e * .22 * Math.sin(now * 5 - lf.f * 6);
+        const L = Lmax * (.12 + .88 * lf.f) * grow * beat;
+        const wd = L * (.2 + .1 * (1 - lf.f));
+        ctx.save();
+        ctx.rotate(lf.a + Math.sin(now * .9 + lf.seed) * .025 * (1 + e * 3));
+        ctx.translate(L * .04, 0);
+        leaf(ctx, L, wd, Math.min(1, e * 1.6) * (.5 + .5 * Math.sin(now * 3 - lf.f * 5)));
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+  };
+
+  function openAlec(event) {
+    if (event) event.preventDefault();
+    if (!alec || alecOpen || !window.p5) return;
+    alecOpen = true;
+    alec.hidden = false;
+    document.body.classList.add('alec-open');
+    requestAnimationFrame(() => requestAnimationFrame(() => alec.classList.add('is-open')));
+    if (!alecSketch) alecSketch = new p5(alecP5, document.getElementById('sketch-alec'));
+    else alecSketch.loop();
+    // la planta vuelve a nacer desde el centro cada vez que se abre
+    if (alecSketch._alecReset) alecSketch._alecReset();
+    if (music && music.paused && !audio.player && !audio.stream) {
+      makeAnalyser(); routeMusic();
+      audio.context.resume().catch(() => {});
+      music.play().catch(() => {});
+      if (toggle) toggle.hidden = false;
+    }
+    document.getElementById('alec-close').focus({ preventScroll: true });
+  }
+
+  function closeAlec() {
+    if (!alecOpen) return;
+    alecOpen = false;
+    alec.classList.remove('is-open');
+    document.body.classList.remove('alec-open');
+    setTimeout(() => {
+      if (alecOpen) return;
+      alec.hidden = true;
+      if (alecSketch) alecSketch.noLoop();
+    }, 1200);
+  }
+
+  if (alec) {
+    document.getElementById('alec-open')?.addEventListener('click', openAlec);
+    document.getElementById('alec-close')?.addEventListener('click', closeAlec);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAlec(); });
+  }
+
 })();
 
 // ---------- Menú de tres rayas (móvil) ----------

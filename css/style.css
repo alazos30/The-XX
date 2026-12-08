@@ -249,3 +249,41 @@ body.secret-open .music-toggle{z-index:75}
 @media(max-width:600px){.secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 245px)}}
 .secret-link-panel[hidden]{display:none}
 
+
+/* ---------- Sección oculta: About me (Alec) ---------- */
+.site-header nav a.nav-secret{display:inline-flex;align-items:center;gap:0;color:rgba(239,238,233,.28)}
+.nav-secret b{font-weight:400;transition:transform .5s,color .3s}
+.nav-secret span{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s ease,opacity .3s,margin .45s}
+.site-header nav a.nav-secret:hover,.site-header nav a.nav-secret:focus-visible{color:#e85a78}
+.nav-secret:hover b,.nav-secret:focus-visible b{transform:rotate(180deg)}
+.nav-secret:hover span,.nav-secret:focus-visible span{max-width:120px;opacity:1;margin-left:8px}
+.site-header nav a.nav-secret:after{background:#e85a78}
+@media(max-width:800px){.site-header nav a.nav-secret:before{display:none}}
+
+.alec{position:fixed;inset:0;z-index:70;background:#070907;color:var(--paper);overflow:hidden;clip-path:circle(0 at 50% 50%);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+.alec.is-open{clip-path:circle(150vmax at 50% 50%)}
+.alec-visual{position:absolute;inset:0}
+.alec-visual canvas{display:block}
+.alec:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(7,9,7,.92) 0%,rgba(7,9,7,.55) 32%,transparent 62%)}
+.alec-close{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 22px);right:5.2vw;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(7,9,7,.6);color:var(--paper);font-size:22px;font-weight:200;line-height:1;cursor:pointer;opacity:0;transition:opacity .6s .8s,background .2s,color .2s}
+.alec-close:hover{background:var(--paper);color:var(--ink)}
+.alec-copy{position:absolute;z-index:2;left:8vw;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);max-width:480px;opacity:0;transform:translateY(24px);transition:opacity 1s .9s,transform 1s .9s}
+.alec.is-open .alec-copy,.alec.is-open .alec-close{opacity:1;transform:none}
+.alec-copy .eyebrow{color:#e88a9b;margin-bottom:18px}
+.alec-copy h2{font-size:clamp(72px,11vw,150px);font-weight:300;letter-spacing:-.09em;line-height:.85;margin:0 0 22px;text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.alec-copy .period{color:#e85a78}
+.alec-sub{font-size:clamp(17px,1.8vw,22px);line-height:1.45;font-weight:300;margin:0 0 20px;color:#f3dfe2}
+.alec-text{font-size:14px;line-height:1.85;color:#b9c2b8;margin:0}
+body.alec-open{overflow:hidden}
+body.alec-open .music-toggle{z-index:75}
+@media(max-width:600px){.alec-copy{left:6vw;right:6vw;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center;margin:0 auto}.alec-copy h2{font-size:22vw}.alec-text{font-size:13px}.alec:after{background:linear-gradient(to top,rgba(7,9,7,.95) 0%,rgba(7,9,7,.6) 45%,transparent 75%)}}
+
+/* About me minimalista: todo centrado + foto */
+.alec:after{background:radial-gradient(ellipse at 50% 50%,rgba(5,6,5,.85) 0%,rgba(5,6,5,.55) 35%,transparent 65%)}
+.alec-copy{left:50%;right:auto;top:50%;bottom:auto;width:min(460px,calc(100% - 48px));max-width:none;text-align:center;transform:translate(-50%,calc(-50% + 24px))}
+.alec.is-open .alec-copy{transform:translate(-50%,-50%)}
+.alec-copy h2{font-size:clamp(64px,9vw,120px);margin-bottom:24px}
+.alec-photo{width:clamp(120px,16vh,170px);aspect-ratio:1;border-radius:50%;margin:0 auto 24px;border:1px solid rgba(236,72,104,.35)}
+.alec-photo:before{font-size:7px}
+.alec-sub{margin-bottom:16px}
+@media(max-width:600px){.alec-copy{bottom:auto;left:50%;right:auto}.alec-copy h2{font-size:19vw;margin-bottom:18px}.alec-photo{width:120px;margin-bottom:18px}.alec:after{background:radial-gradient(ellipse at 50% 50%,rgba(5,6,5,.85) 0%,rgba(5,6,5,.6) 45%,transparent 80%)}}

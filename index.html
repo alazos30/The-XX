@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body>
   <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -60,6 +60,18 @@
     <p class="secret-hint">Tres universos, una sola forma. Sube el volumen.</p>
   </div>
 
+  <div class="alec" id="alec" role="dialog" aria-modal="true" aria-labelledby="alec-title" hidden>
+    <div class="alec-visual" id="sketch-alec" aria-hidden="true"></div>
+    <button class="alec-close" id="alec-close" type="button" aria-label="Cerrar about me">×</button>
+    <div class="alec-copy">
+      <p class="eyebrow">ABOUT ME</p>
+      <h2 id="alec-title">Alec<span class="period">.</span></h2>
+      <div class="photo-slot alec-photo" data-label="img/alec.jpg"><img src="img/alec.jpg" alt="Foto de Alec" onerror="this.remove()"></div>
+      <p class="alec-sub">Mezclador de realidades.<br>Experimentador de sueños.</p>
+      <p class="alec-text">Me gusta mezclar música mientras avanzo entre ideas, imágenes y mundos que todavía no existen. Encuentro inspiración en lo cotidiano y lo convierto en atmósferas que cobran vida en la pista de baile.</p>
+    </div>
+  </div>
+
   <header class="site-header" id="top">
     <a class="wordmark" href="#inicio" aria-label="The XX, inicio">THE<span>XX</span></a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
@@ -70,6 +82,7 @@
       <a href="#romy">Romy</a>
       <a href="#jamie">Jamie XX</a>
       <a href="#regreso">El regreso</a>
+      <a href="#alec" class="nav-secret" id="alec-open" aria-label="About me"><b aria-hidden="true">✦</b><span>ABOUT ME</span></a>
     </nav>
     <span class="header-index">EXPERIENCIA SONORA <i></i></span>
   </header>
@@ -230,6 +243,6 @@
     <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><div class="closing-end"><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></div></section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-  <script src="js/cosa.js?v=24"></script>
+  <script src="js/cosa.js?v=27"></script>
 </body>
 </html>
