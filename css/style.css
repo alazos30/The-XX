@@ -296,3 +296,4 @@ body.alec-open .music-toggle{z-index:75}
   .site-header nav a.nav-secret:hover,.site-header nav a.nav-secret:active{color:#e85a78}
 }
 .alec-photo img{object-position:48% 42%}
+@media(max-width:600px){.secret-tracks .secret-own{grid-column:auto}}

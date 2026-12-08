@@ -113,3 +113,9 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Un ✦ escondido en el menú abre una sección sobre Alec ("Mezclador de realidades. Experimentador de sueños.") con una echeveria de picos que nace desde el centro y gira al ritmo de la música.
 28. **About me minimalista**
     - Solo se insinúan las puntas de los picos (verde oscuro → rojo/rosa), el centro de la planta queda en negro, el texto va centrado y hay un espacio para una foto entre el título y el resto.
+29. **Ajustes del About me**
+    - Que el verde de las puntas brille un poco más, que el menú diga "About me", que en móvil siempre se vea y esté centrado, y poner la foto de Alec.
+30. **Waited All Night**
+    - Al abrir el About me suena "Waited All Night" (sound/waited.mp3), y en el easter egg hay un botón extra para esa canción.
+31. **Echeveria en el easter egg**
+    - El visual de la zona secreta ahora tiene un cuarto universo: se transforma de Oliver → Romy → Jamie XX → Alec (la echeveria del About me, con hojas negras y puntas verdes y rosas) y vuelve a empezar.

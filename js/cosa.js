@@ -444,10 +444,10 @@
   // cuadrado beige (Oliver) → anillos neón (Romy) → ondas blancas (Jamie XX).
   const secret = document.getElementById('secret');
   const secretPhoto = document.querySelector('.hero-photo');
-  const secretNames = ['secret-oliver', 'secret-romy', 'secret-jamie'].map(id => document.getElementById(id));
+  const secretNames = ['secret-oliver', 'secret-romy', 'secret-jamie', 'secret-alec'].map(id => document.getElementById(id));
   let secretSketch = null, secretOpen = false;
 
-  const mixColor = (w, cols) => [0, 1, 2].map(c => w[0] * cols[0][c] + w[1] * cols[1][c] + w[2] * cols[2][c]);
+  const mixColor = (w, cols) => [0, 1, 2].map(c => cols.reduce((sum, col, i) => sum + (w[i] || 0) * col[c], 0));
 
   // Sliders de la zona secreta (0–100, 50 = normal → factor 0–2)
   const secretCtl = { intensity: 1, amount: 1, motion: 1 };
@@ -463,11 +463,14 @@
   });
 
   const secretP5 = (p) => {
-    const st = { e: 0, t: 0, travel: 0, grow: 0, last: 0, clock: 0, sparks: [] };
+    const st = { e: 0, t: 0, travel: 0, grow: 0, last: 0, clock: 0, sparks: [], leaves: [], leafRot: 0 };
 
     p.setup = () => {
       p.createCanvas(window.innerWidth, window.innerHeight).elt.setAttribute('aria-hidden', 'true');
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+      // la echeveria del About me, de fondo
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      st.leaves = Array.from({ length: 48 }, (_, k) => ({ a: k * golden, f: Math.sqrt((k + 1) / 48), seed: Math.random() * 100 }));
       st.sparks = Array.from({ length: 160 }, () => ({
         a: p.random(p.TWO_PI), r: p.random(.05, .75), ox: 0, oy: 0, vx: 0, vy: 0, s: p.random(.0006, .003), tw: p.random(100), z: p.random(.6, 1.6),
       }));
@@ -486,13 +489,13 @@
       const now = st.clock;                          // reloj que acelera o frena con "movimiento"
       st.e += (readLevel() - st.e) * .07;
       const e = st.e * (.4 + .6 * I);                // más intensidad = reacciona más al sonido
-      st.t += dt * (.055 + e * .08);          // ciclo de transformación (lento y continuo)
+      st.t += dt * (.042 + e * .06);          // ciclo de transformación (lento y continuo, 4 universos)
       st.travel += dt * (1 + e * 3.5);
       st.grow += dt * (.18 + e * .5);
 
-      // Pesos suaves de cada universo: siempre suman 1 y nunca saltan
-      const raw = [0, 1, 2].map(i => Math.pow(.5 + .5 * Math.cos(p.TWO_PI * (st.t - i / 3)), 2.2));
-      const sum = raw[0] + raw[1] + raw[2];
+      // Pesos suaves de cada universo: Oliver → Romy → Jamie XX → Alec. Siempre suman 1 y nunca saltan
+      const raw = [0, 1, 2, 3].map(i => Math.pow(.5 + .5 * Math.cos(p.TWO_PI * (st.t - i / 4)), 2.6));
+      const sum = raw[0] + raw[1] + raw[2] + raw[3];
       const w = raw.map(v => v / sum);
       secretNames.forEach((el, i) => { if (el) el.style.opacity = (.18 + w[i] * .82).toFixed(2); });
 
@@ -500,6 +503,23 @@
       p.blendMode(p.BLEND);
       p.noStroke(); p.fill(8, 8, 8, 34 + w[2] * 30);   // estela: deja rastro mágico
       p.rect(0, 0, W, H);
+
+      // Universo de Alec: la echeveria del About me nace desde el centro cuando le toca
+      st.leafRot += dt * (.03 + e * .6);
+      if (w[3] > .01) {
+        const ctx = p.drawingContext, Lmax = Math.max(W, H) * .5 * (1 + e * .1) * (.35 + .65 * Math.sqrt(w[3]));
+        const la = Math.min(1, w[3] * 1.3) * (.4 + .6 * I);
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-st.leafRot);
+        for (let k = st.leaves.length - 1; k >= 0; k--) {
+          const lf = st.leaves[k];
+          const L = Lmax * (.3 + .7 * lf.f) * (1 + e * .18 * Math.sin(now * 5 - lf.f * 6));
+          ctx.save();
+          ctx.rotate(lf.a + Math.sin(now * .9 + lf.seed) * .025 * (1 + e * 3));
+          succulentLeaf(ctx, L, L * (.2 + .1 * (1 - lf.f)), Math.min(1, e * 1.6) * (.5 + .5 * Math.sin(now * 3 - lf.f * 5)), la);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
 
       p.push(); p.translate(W / 2, H / 2);
       p.blendMode(p.ADD); p.noFill();
@@ -528,8 +548,8 @@
         const step = (k + st.grow) % rings;
         const life = 1 - step / rings;
         const R = unit * (.04 + step * (.456 / rings)) * (1 + e * .35);
-        const col = mixColor(w, [[232, 222, 201], neon[k % 3], [245, 244, 239]]);
-        p.stroke(col[0], col[1], col[2], (30 + life * 120) * (.7 + e * .6) * A);
+        const col = mixColor(w, [[232, 222, 201], neon[k % 3], [245, 244, 239], k % 2 ? [52, 170, 108] : [236, 72, 104]]);
+        p.stroke(col[0], col[1], col[2], (30 + life * 120) * (.7 + e * .6) * A * (1 - w[3] * .75));
         p.strokeWeight((.7 + life * 1.3 + e) * (.6 + .4 * I));
         const waveAmp = R * (.03 + w[2] * .16) * (.4 + e * 1.6) + w[1] * R * .02;
         const lobes = 6 + (k % 3) * 2;
@@ -569,7 +589,7 @@
         sp.ox += sp.vx; sp.oy += sp.vy;
         const x = bx + sp.ox, y = by + sp.oy;
         const tw = .5 + .5 * Math.sin(now * 3 + sp.tw);
-        const c = mixColor(w, [[255, 246, 225], neon[i % 3], [255, 255, 255]]);
+        const c = mixColor(w, [[255, 246, 225], neon[i % 3], [255, 255, 255], i % 2 ? [90, 210, 140] : [255, 110, 140]]);
         const size = (1.2 + e * 4) * sp.z;
         p.fill(c[0], c[1], c[2], 26 * tw * A); p.circle(x, y, size * 5);
         p.fill(c[0], c[1], c[2], Math.min(255, 200 * tw * A)); p.circle(x, y, size);
@@ -796,11 +816,35 @@
   }
 
   if (window.p5) profiles.forEach(profile => new p5(baseSketch(profile), document.getElementById(`sketch-${profile}`)));
+  // Hoja de echeveria (About me y easter egg): negra, solo se insinúa la punta
+  // verde → rojo/rosa. alpha permite usarla más tenue.
+  function succulentLeaf(ctx, L, wd, glow, alpha = 1) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(L * .22, -wd, L * .68, -wd * .62, L, 0);   // punta afilada: un pico
+    ctx.bezierCurveTo(L * .68, wd * .62, L * .22, wd, 0, 0);
+    ctx.closePath();
+    const fill = ctx.createLinearGradient(0, 0, L, 0);
+    fill.addColorStop(0, `rgba(5,6,5,${alpha})`);
+    fill.addColorStop(.72, `rgba(5,6,5,${alpha})`);
+    fill.addColorStop(1, `rgba(${Math.round(30 + 40 * glow)},14,22,${alpha})`);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    const edge = ctx.createLinearGradient(0, 0, L, 0);
+    edge.addColorStop(0, 'rgba(40,140,90,0)');
+    edge.addColorStop(.5, 'rgba(40,140,90,0)');
+    edge.addColorStop(.78, `rgba(52,170,108,${(.6 + .3 * glow) * alpha})`);
+    edge.addColorStop(1, `rgba(236,72,104,${(.55 + .45 * glow) * alpha})`);
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
   // ---------- Sección oculta: About me (Alec) ----------
   // Una echeveria hecha de picos que nace desde el centro: base verde oscuro → puntas rojizas/rosas.
   // Gira al ritmo de la música.
   const alec = document.getElementById('alec');
-  let alecSketch = null, alecOpen = false;
+  let alecSketch = null, alecOpen = false, alecPlayer = null, alecResumeIntro = false;
 
   const alecP5 = (p) => {
     const st = { e: 0, rot: 0, clock: 0, last: 0, born: 0, leaves: [] };
@@ -816,30 +860,6 @@
     };
     p.windowResized = () => p.resizeCanvas(window.innerWidth, window.innerHeight);
     p._alecReset = () => { st.born = st.clock; st.last = 0; };
-
-    // Minimalista: la hoja es negra (tapa a las de abajo) y solo se insinúa la punta
-    function leaf(ctx, L, wd, glow) {
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(L * .22, -wd, L * .68, -wd * .62, L, 0);   // punta afilada: un pico
-      ctx.bezierCurveTo(L * .68, wd * .62, L * .22, wd, 0, 0);
-      ctx.closePath();
-      const fill = ctx.createLinearGradient(0, 0, L, 0);
-      fill.addColorStop(0, 'rgb(5,6,5)');
-      fill.addColorStop(.72, 'rgb(5,6,5)');
-      fill.addColorStop(1, `rgba(${Math.round(30 + 40 * glow)},14,22,1)`);
-      ctx.fillStyle = fill;
-      ctx.fill();
-      // contorno invisible en la base → verde oscuro → rojo/rosa en la punta
-      const edge = ctx.createLinearGradient(0, 0, L, 0);
-      edge.addColorStop(0, 'rgba(40,140,90,0)');
-      edge.addColorStop(.5, 'rgba(40,140,90,0)');
-      edge.addColorStop(.78, `rgba(52,170,108,${.6 + .3 * glow})`);   // verde más brillante
-      edge.addColorStop(1, `rgba(236,72,104,${.55 + .45 * glow})`);
-      ctx.strokeStyle = edge;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
 
     p.draw = () => {
       const real = p.millis() * .001;
@@ -878,7 +898,7 @@
         ctx.save();
         ctx.rotate(lf.a + Math.sin(now * .9 + lf.seed) * .025 * (1 + e * 3));
         ctx.translate(L * .04, 0);
-        leaf(ctx, L, wd, Math.min(1, e * 1.6) * (.5 + .5 * Math.sin(now * 3 - lf.f * 5)));
+        succulentLeaf(ctx, L, wd, Math.min(1, e * 1.6) * (.5 + .5 * Math.sin(now * 3 - lf.f * 5)));
         ctx.restore();
       }
       ctx.restore();
@@ -896,12 +916,22 @@
     else alecSketch.loop();
     // la planta vuelve a nacer desde el centro cada vez que se abre
     if (alecSketch._alecReset) alecSketch._alecReset();
-    if (music && music.paused && !audio.player && !audio.stream) {
-      makeAnalyser(); routeMusic();
-      audio.context.resume().catch(() => {});
-      music.play().catch(() => {});
-      if (toggle) toggle.hidden = false;
+    // Al abrir suena "Waited All Night"
+    alecResumeIntro = !!(music && !music.paused);
+    disconnectSource();
+    if (music) music.pause();
+    makeAnalyser();
+    audio.context.resume().catch(() => {});
+    const player = new Audio('sound/waited.mp3');
+    player.loop = true;
+    audio.player = player;
+    alecPlayer = player;
+    if (/^https?:$/.test(location.protocol)) {
+      audio.source = audio.context.createMediaElementSource(player);
+      audio.source.connect(audio.analyser);
+      audio.source.connect(audio.context.destination);
     }
+    player.play().catch(() => {});
     document.getElementById('alec-close').focus({ preventScroll: true });
   }
 
@@ -910,6 +940,12 @@
     alecOpen = false;
     alec.classList.remove('is-open');
     document.body.classList.remove('alec-open');
+    // al salir se detiene "Waited All Night" y vuelve la música que sonaba antes
+    if (alecPlayer && audio.player === alecPlayer) {
+      disconnectSource();
+      if (alecResumeIntro && music) { routeMusic(); music.play().catch(() => {}); }
+    }
+    alecPlayer = null;
     setTimeout(() => {
       if (alecOpen) return;
       alec.hidden = true;
