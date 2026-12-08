@@ -977,3 +977,99 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
   window.addEventListener('resize', () => { if (window.innerWidth > 800) setOpen(false); });
 })();
+
+// ---------- Recorrer y leer toda la página con el tabulador ----------
+// Solo si el usuario lo pide: con el primer Tab aparece "Activar lectura con teclado".
+// Al activarlo, el Tab también se detiene en las partes importantes (títulos, descripciones
+// y álbumes). La zona secreta (easter egg) se queda fuera: la foto de la banda no recibe foco.
+(() => {
+  const IMPORTANT = [
+    '#hero-title', '.hero-description',
+    '#about-title', '.about-text', '.band-album',
+    '#members-title',
+    '.profile-copy h2', '.profile-description', '.profile .album',
+    '#reunion-title', '.reunion-lead',
+    '#alec-title', '.alec-sub', '.alec-text',
+  ].join(', ');
+  const main = document.querySelector('main');
+  const alec = document.getElementById('alec');
+  const kbButton = document.getElementById('kb-mode');
+  let readMode = false;
+
+  function setReadMode(on) {
+    readMode = on;
+    document.querySelectorAll(IMPORTANT).forEach(el => {
+      if (el.closest('[aria-hidden="true"]')) return;
+      if (on) { el.setAttribute('tabindex', '0'); el.classList.add('kb-read'); }
+      else { el.removeAttribute('tabindex'); el.classList.remove('kb-read'); }
+    });
+    document.body.classList.toggle('kb-mode', on);
+    if (kbButton) {
+      kbButton.textContent = on ? 'Desactivar lectura con teclado' : 'Activar lectura con teclado';
+      kbButton.setAttribute('aria-pressed', String(on));
+    }
+  }
+  if (kbButton) kbButton.addEventListener('click', () => {
+    setReadMode(!readMode);
+    if (readMode) document.getElementById('hero-title')?.focus();
+  });
+
+  // Al llegar con el Tab, el bloque se acomoda al centro de la pantalla
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let usingKeys = false;
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') usingKeys = true; });
+  document.addEventListener('mousedown', () => { usingKeys = false; });
+  document.addEventListener('focusin', e => {
+    if (!usingKeys || !readMode) return;
+    const el = e.target;
+    if (!(main && main.contains(el))) return;
+    const r = el.getBoundingClientRect(), vh = window.innerHeight;
+    const tall = r.height > vh * .7;
+    if (tall ? Math.abs(r.top - vh * .14) < 30 : (r.top > vh * .2 && r.bottom < vh * .8)) return;
+    el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  // El Tab se queda dentro de lo que esté abierto (aviso, menú de móvil o About me)
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+  function trapIn(container, extra) {
+    const list = [...(extra ? [extra] : []), ...container.querySelectorAll(FOCUSABLE)]
+      .filter(el => !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+    return list;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    let list = null;
+    const modal = document.getElementById('intro-modal');
+    const nav = document.getElementById('main-nav');
+    if (modal && document.body.contains(modal) && !modal.classList.contains('is-hidden')) list = trapIn(modal);
+    else if (alec && !alec.hidden && alec.classList.contains('is-open')) list = trapIn(alec);
+    else if (nav && nav.classList.contains('is-open')) list = trapIn(nav, document.getElementById('menu-toggle'));
+    if (!list || !list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    const idx = list.indexOf(document.activeElement);
+    if (e.shiftKey && (idx <= 0)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (idx === -1 || idx === list.length - 1)) { e.preventDefault(); first.focus(); }
+  });
+
+  // Al cerrar About me, el foco regresa a donde estaba (✦ del menú o el botón de menú en móvil)
+  function backFromAlec() {
+    setTimeout(() => {
+      const opener = document.getElementById('alec-open');
+      const target = opener && opener.getClientRects().length && getComputedStyle(opener).visibility !== 'hidden'
+        ? opener : document.getElementById('menu-toggle');
+      target?.focus({ preventScroll: true });
+    }, 60);
+  }
+  document.getElementById('alec-close')?.addEventListener('click', backFromAlec);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && alec && !alec.hidden) backFromAlec(); });
+
+  // El aviso inicial recibe el foco para que el primer Tab ya funcione
+  const play = document.getElementById('intro-play');
+  if (play) play.focus({ preventScroll: true });
+  // Al cerrar el aviso, el foco pasa a "Activar lectura con teclado"
+  // (solo si se cerró con el teclado: con el mouse no aparece nada)
+  ['intro-play', 'intro-skip'].forEach(id => document.getElementById(id)?.addEventListener('click', e => {
+    if (e.detail !== 0) { document.activeElement?.blur(); return; }
+    setTimeout(() => document.getElementById('kb-mode')?.focus({ preventScroll: true }), 60);
+  }));
+})();

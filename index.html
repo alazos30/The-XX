@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body>
   <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -73,6 +73,8 @@
     </div>
   </div>
 
+  <button class="skip-link kb-toggle" id="kb-mode" type="button" aria-pressed="false">Activar lectura con teclado</button>
+  <a class="skip-link" id="skip-link" href="#main">Saltar al contenido</a>
   <header class="site-header" id="top">
     <a class="wordmark" href="#inicio" aria-label="The XX, inicio">THE<span>XX</span></a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
@@ -88,7 +90,7 @@
     <span class="header-index">EXPERIENCIA SONORA <i></i></span>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero" id="inicio" aria-labelledby="hero-title">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-copy">
@@ -244,6 +246,6 @@
     <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><div class="closing-end"><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></div></section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-  <script src="js/cosa.js?v=30"></script>
+  <script src="js/cosa.js?v=32"></script>
 </body>
 </html>

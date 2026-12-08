@@ -119,3 +119,7 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Al abrir el About me suena "Waited All Night" (sound/waited.mp3), y en el easter egg hay un botón extra para esa canción.
 31. **Echeveria en el easter egg**
     - El visual de la zona secreta ahora tiene un cuarto universo: se transforma de Oliver → Romy → Jamie XX → Alec (la echeveria del About me, con hojas negras y puntas verdes y rosas) y vuelve a empezar.
+32. **Navegación con el tabulador**
+    - Poder recorrer y leer toda la página solo con Tab: cada bloque de texto es una parada, se centra en pantalla y se marca con un contorno; enlace "Saltar al contenido"; el Tab se queda dentro del aviso, el menú de móvil y el About me. La zona secreta (easter egg) se queda fuera.
+33. **Lectura con teclado solo si se pide**
+    - El modo de lectura con Tab solo se activa si el usuario lo pide (botón "Activar lectura con teclado" que aparece con el primer Tab) y solo se detiene en las partes importantes: títulos, descripciones y álbumes.

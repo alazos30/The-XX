@@ -297,3 +297,23 @@ body.alec-open .music-toggle{z-index:75}
 }
 .alec-photo img{object-position:48% 42%}
 @media(max-width:600px){.secret-tracks .secret-own{grid-column:auto}}
+
+/* ---------- Navegación con el tabulador ---------- */
+.skip-link{position:fixed;z-index:80;top:calc(env(safe-area-inset-top,0px) + 12px);left:16px;padding:12px 16px;background:var(--paper);color:var(--ink);font:10px var(--mono);letter-spacing:.1em;border-radius:8px;transform:translateY(-200%);transition:transform .25s}
+.skip-link:focus{transform:none}
+main:focus{outline:none}
+:focus-visible{outline:2px solid var(--paper);outline-offset:5px}
+.kb-read{scroll-margin:110px 0 110px}
+.kb-read:focus{outline:none}
+.kb-read:focus-visible{outline:1px solid rgba(239,238,233,.85);outline-offset:10px;border-radius:6px;background:rgba(239,238,233,.04);box-shadow:0 0 0 10px rgba(239,238,233,.04)}
+.members :focus-visible{outline-color:#161615}
+.members .kb-read:focus-visible{outline-color:rgba(22,22,21,.8);background:rgba(22,22,21,.04);box-shadow:0 0 0 10px rgba(22,22,21,.04)}
+.member-card:focus-visible{outline:2px solid #161615;outline-offset:4px}
+.alec :focus-visible,.alec .kb-read:focus-visible{outline-color:#e85a78}
+.alec-photo.kb-read:focus-visible{border-radius:50%}
+.site-header nav a:focus-visible{outline-offset:6px}
+.button:focus-visible,.audio-button:focus-visible,.song-button:focus-visible{outline-offset:4px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip-link{border:0;cursor:pointer}
+.skip-link#skip-link{left:auto;right:16px}
+@media(max-width:800px){.skip-link#skip-link{right:auto;left:16px;top:calc(env(safe-area-inset-top,0px) + 64px)}}
