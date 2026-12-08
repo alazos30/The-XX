@@ -226,3 +226,26 @@ body.secret-open .music-toggle{z-index:75}
 .secret-own span{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .secret-own.is-active{border-style:solid}
 @media(max-width:600px){.secret-own{grid-column:1/-1}.secret-own span{max-width:100%}.secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 245px)}}
+
+/* Zona secreta: link de YouTube / SoundCloud / Spotify */
+.secret-link-panel{position:absolute;z-index:3;right:5.2vw;top:calc(env(safe-area-inset-top,0px) + 80px);width:min(360px,calc(100% - 32px));padding:16px;background:rgba(8,8,8,.82);border:1px solid rgba(239,238,233,.18);border-radius:16px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:12px}
+.secret-link-head{display:flex;justify-content:space-between;align-items:center;font:8px var(--mono);letter-spacing:.16em;color:#a5a49e}
+.secret-link-head button{background:none;border:0;color:var(--paper);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.secret-link-form{display:flex;gap:8px}
+.secret-link-form input{flex:1;min-width:0;padding:10px 12px;background:rgba(239,238,233,.06);border:1px solid rgba(239,238,233,.22);border-radius:10px;color:var(--paper);font:12px var(--sans)}
+.secret-link-form input::placeholder{color:#6f6e69}
+.secret-link-form input:focus{outline:none;border-color:var(--paper)}
+.secret-link-form button,.secret-link-actions button{padding:10px 14px;border-radius:10px;border:1px solid var(--paper);background:var(--paper);color:var(--ink);font:9px var(--mono);letter-spacing:.1em;cursor:pointer}
+.secret-link-embed:empty{display:none}
+.secret-link-embed iframe{display:block;width:100%;border:0;border-radius:10px;background:#111}
+.secret-link-actions{display:none;gap:8px;flex-wrap:wrap}
+.secret-link-panel.has-embed .secret-link-actions{display:flex}
+.secret-link-actions .is-ghost{background:transparent;color:var(--paper);border-color:rgba(239,238,233,.35)}
+.secret-link-actions [hidden]{display:none!important}
+.secret-link-status{margin:0;font:9px var(--mono);letter-spacing:.06em;line-height:1.6;color:#a5a49e}
+.secret-link-status:empty{display:none}
+@media(max-width:600px){.secret-link-panel{left:16px;right:16px;width:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}}
+@media(max-width:600px){.secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 300px)}}
+@media(max-width:600px){.secret-names{bottom:calc(env(safe-area-inset-bottom,0px) + 245px)}}
+.secret-link-panel[hidden]{display:none}
+

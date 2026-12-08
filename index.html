@@ -6,10 +6,13 @@
   <meta name="theme-color" content="#10100f">
   <meta name="description" content="Una experiencia audiovisual interactiva inspirada en The xx.">
   <title>The XX — Sonido electrónico limpio</title>
+  <link rel="icon" href="img/favicon.svg?v=1" type="image/svg+xml">
+  <link rel="icon" href="img/apple-touch-icon.png?v=1" type="image/png" sizes="180x180">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body>
   <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -33,13 +36,26 @@
       <label class="secret-slider"><span>MOVIMIENTO <output>50</output></span><input type="range" min="0" max="100" value="50" data-ctl="motion"></label>
     </div>
     <div class="secret-top"><button class="secret-close" id="secret-close" type="button" aria-label="Cerrar zona secreta">×</button></div>
+    <div class="secret-link-panel" id="secret-link-panel" hidden>
+      <div class="secret-link-head"><span>PEGA UN LINK</span><button type="button" id="secret-link-close" aria-label="Cerrar panel de link">×</button></div>
+      <form id="secret-link-form" class="secret-link-form">
+        <input id="secret-link-input" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/… · soundcloud.com/… · open.spotify.com/…" aria-label="Link de la canción">
+        <button type="submit">Cargar</button>
+      </form>
+      <div class="secret-link-embed" id="secret-link-embed"></div>
+      <div class="secret-link-actions">
+        <button type="button" id="secret-link-connect">✦ Conectar al visual</button>
+        <button type="button" id="secret-link-mic" class="is-ghost">Usar micrófono</button>
+      </div>
+      <p class="secret-link-status" id="secret-link-status" aria-live="polite"></p>
+    </div>
     <div class="secret-names" aria-hidden="true"><span id="secret-oliver">OLIVER</span><i>·</i><span id="secret-romy">ROMY</span><i>·</i><span id="secret-jamie">JAMIE XX</span></div>
     <div class="secret-tracks" role="group" aria-label="Elige la canción">
       <button type="button" class="secret-track" data-track="intro" data-src="sound/Intro.m4a"><small>THE XX</small>Intro</button>
       <button type="button" class="secret-track" data-track="oliver" data-src="sound/oliver.mp3"><small>OLIVER</small>Hideous</button>
       <button type="button" class="secret-track" data-track="romy" data-src="sound/romy.mp3"><small>ROMY</small>Strong</button>
       <button type="button" class="secret-track" data-track="jamie" data-src="sound/jamie.mp3"><small>JAMIE XX</small>Baddy On The Floor</button>
-      <label class="secret-track secret-own" data-track="custom"><small>TU AUDIO</small><span id="secret-file-name">Escoge tu audio</span><input id="secret-file" class="audio-file" type="file" accept="audio/*"></label>
+      <button type="button" class="secret-track secret-own" id="secret-link-open" data-track="link"><small>LINK</small>YouTube · SoundCloud · Spotify</button>
     </div>
     <p class="secret-hint">Tres universos, una sola forma. Sube el volumen.</p>
   </div>
@@ -139,7 +155,7 @@
           <p class="profile-description">Un retrato íntimo que rompe el silencio alrededor del VIH. El contraste se vuelve presencia: shock, empatía y solidaridad en un mismo pulso.</p>
           <div class="tags"><span>SHOCK</span><span>ALTO IMPACTO</span><span>SOLIDARIDAD</span></div>
           <div class="song-player"><button class="song-button" type="button" data-song="sound/oliver.mp3,sound/oliver.m4a">▶ Reproducir canción</button><span class="song-file">sound/oliver.mp3</span></div>
-          <div class="audio-controls"><button class="audio-button" data-audio="oliver"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="oliver"><span class="audio-icon">◉</span> Activar micrófono</button></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
         <div class="visual-wrap visual-oliver"><div class="photo-slot profile-photo" data-label="img/oliver-perfil.jpg"><img src="img/oliver-perfil.jpg" alt="Retrato de Oliver" onerror="this.remove()"></div><div class="visual-caption">HIDEOUS — FRECUENCIA / CONTRASTE</div></div>
@@ -161,7 +177,7 @@
           <p class="profile-description">Una afirmación que se repite hasta volverse certeza. Ondas de energía abren espacio para el alivio, la fuerza y el renacer.</p>
           <div class="tags"><span>ALIVIO</span><span>FUERZA</span><span>ENERGÍA</span></div>
           <div class="song-player"><button class="song-button" type="button" data-song="sound/romy.mp3,sound/romy.m4a">▶ Reproducir canción</button><span class="song-file">sound/romy.mp3</span></div>
-          <div class="audio-controls"><button class="audio-button" data-audio="romy"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="romy"><span class="audio-icon">◉</span> Activar micrófono</button></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
         <div class="visual-wrap visual-romy"><div class="photo-slot profile-photo" data-label="img/romy-perfil.jpg"><img src="img/romy-perfil.jpg" alt="Retrato de Romy" onerror="this.remove()"></div><div class="visual-caption">STRONG — REPETICIÓN / RESONANCIA</div></div>
@@ -183,7 +199,7 @@
           <p class="profile-description">La energía de una pista que no se queda quieta. Ondas que corren de derecha a izquierda y convierten cada impulso en ganas de bailar.</p>
           <div class="tags"><span>ALEGRÍA</span><span>ENERGÍA</span><span>BAILE</span></div>
           <div class="song-player"><button class="song-button" type="button" data-song="sound/jamie.mp3,sound/jamie.m4a">▶ Reproducir canción</button><span class="song-file">sound/jamie.mp3</span></div>
-          <div class="audio-controls"><button class="audio-button" data-audio="jamie"><span class="audio-icon">◉</span> Activar micrófono</button><label class="file-button">o elige un audio<input class="audio-file" type="file" accept="audio/*"></label></div>
+          <div class="audio-controls"><button class="audio-button" data-audio="jamie"><span class="audio-icon">◉</span> Activar micrófono</button></div>
           <p class="audio-status" aria-live="polite">El visual responde al sonido de tu entorno.</p>
         </div>
         <div class="visual-wrap visual-jamie"><div class="photo-slot profile-photo" data-label="img/jamie-perfil.jpg"><img src="img/jamie-perfil.jpg" alt="Retrato de Jamie XX" onerror="this.remove()"></div><div class="visual-caption">BADDY ON THE FLOOR — ONDAS / MOVIMIENTO</div></div>
@@ -214,6 +230,6 @@
     <section class="closing" aria-label="Cierre"><p>THE XX</p><div class="closing-mark">×</div><div class="closing-end"><span>SIÉNTELOS COMO SI FUERA LA PRIMERA VEZ.</span><a href="#top">VOLVER AL INICIO ↑</a></div></section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-  <script src="js/cosa.js?v=16"></script>
+  <script src="js/cosa.js?v=22"></script>
 </body>
 </html>

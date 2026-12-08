@@ -101,25 +101,8 @@
       button.innerHTML = '<span class="audio-icon">◉</span> Micrófono activo';
       setStatus(profile, 'Escuchando. El audio permanece en tu dispositivo.');
     } catch (error) {
-      setStatus(profile, error.name === 'NotAllowedError' ? 'Permite el micrófono en tu navegador para activar el visual.' : 'No se pudo acceder al micrófono. Prueba con un archivo de audio.');
+      setStatus(profile, error.name === 'NotAllowedError' ? 'Permite el micrófono en tu navegador para activar el visual.' : 'No se pudo acceder al micrófono.');
     }
-  }
-
-  function useFile(profile, file) {
-    if (!file) return;
-    disconnectSource();
-    if (music) music.pause();
-    const player = new Audio();
-    player.src = URL.createObjectURL(file);
-    player.loop = true;
-    player.crossOrigin = 'anonymous';
-    audio.player = player;
-    audio.source = audio.context.createMediaElementSource(player);
-    audio.source.connect(makeAnalyser());
-    audio.source.connect(audio.context.destination);
-    audio.context.resume().then(() => player.play()).then(() => {
-      setStatus(profile, `Reproduciendo: ${file.name}`);
-    }).catch(() => setStatus(profile, 'No se pudo reproducir este archivo de audio.'));
   }
 
   function readLevel() {
@@ -142,19 +125,11 @@
         return;
       }
       if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus(profile, 'El micrófono requiere una conexión segura (HTTPS o localhost). También puedes elegir un archivo.');
+        setStatus(profile, 'El micrófono requiere una conexión segura (HTTPS o localhost).');
         return;
       }
       makeAnalyser();
       await useMicrophone(profile, button);
-    });
-  });
-
-  document.querySelectorAll('.audio-file').forEach(input => {
-    input.addEventListener('change', () => {
-      const profile = input.closest('.profile').dataset.profile;
-      makeAnalyser();
-      useFile(profile, input.files[0]);
     });
   });
 
@@ -596,7 +571,9 @@
   let secretCurrent = null;
 
   function markSecretTrack() {
-    const playing = (music && !music.paused) ? 'intro' : (audio.player && !audio.player.paused ? secretCurrent : null);
+    const playing = linkActive ? 'link'
+      : (music && !music.paused) ? 'intro'
+      : (audio.player && !audio.player.paused ? secretCurrent : null);
     secretTracks.forEach(b => {
       const on = b.dataset.track === playing;
       b.classList.toggle('is-active', on);
@@ -608,6 +585,7 @@
     const key = button.dataset.track;
     const isPlaying = button.classList.contains('is-active');
     disconnectSource();               // detiene micrófono o canción anterior
+    clearLink();
     if (isPlaying) { if (music) music.pause(); secretCurrent = null; markSecretTrack(); return; }
     makeAnalyser();
     audio.context.resume().catch(() => {});
@@ -634,31 +612,127 @@
     markSecretTrack();
   }
 
-  document.querySelectorAll('button.secret-track').forEach(b => b.addEventListener('click', () => playSecretTrack(b)));
+  document.querySelectorAll('button.secret-track[data-src]').forEach(b => b.addEventListener('click', () => playSecretTrack(b)));
 
-  // "Escoge tu audio": cualquier canción de tu dispositivo
-  const secretFile = document.getElementById('secret-file');
-  const secretFileName = document.getElementById('secret-file-name');
-  if (secretFile) secretFile.addEventListener('change', () => {
-    const file = secretFile.files[0];
-    if (!file) return;
+  // ---------- Link de YouTube, SoundCloud o Spotify ----------
+  // Sus reproductores no dejan leer el audio, así que la canción se reproduce en un
+  // reproductor incrustado y el visual la "escucha" compartiendo el audio de la pestaña
+  // (Chrome/Edge de computadora) o con el micrófono como alternativa.
+  const linkPanel = document.getElementById('secret-link-panel');
+  const linkForm = document.getElementById('secret-link-form');
+  const linkInput = document.getElementById('secret-link-input');
+  const linkEmbed = document.getElementById('secret-link-embed');
+  const linkStatus = document.getElementById('secret-link-status');
+  const linkConnect = document.getElementById('secret-link-connect');
+  const linkMic = document.getElementById('secret-link-mic');
+  let linkActive = false;
+
+  const setLinkStatus = msg => { if (linkStatus) linkStatus.textContent = msg; };
+  const canCaptureTab = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+  function embedFromUrl(raw) {
+    let url;
+    try { url = new URL(raw.trim()); } catch (_) { return null; }
+    const host = url.hostname.replace(/^www\.|^m\.|^music\./, '');
+    if (host === 'youtu.be' || host === 'youtube.com') {
+      let id = host === 'youtu.be' ? url.pathname.slice(1) : url.searchParams.get('v');
+      if (!id) { const m = url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/); if (m) id = m[1]; }
+      if (!id) return null;
+      return { src: `https://www.youtube.com/embed/${id.split(/[?&/]/)[0]}?autoplay=1&playsinline=1&rel=0`, height: 200, name: 'YouTube' };
+    }
+    if (host === 'open.spotify.com') {
+      const m = url.pathname.match(/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+      if (!m) return null;
+      return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0`, height: m[1] === 'track' || m[1] === 'episode' ? 152 : 352, name: 'Spotify' };
+    }
+    if (host === 'soundcloud.com' || host === 'on.soundcloud.com') {
+      return { src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.href)}&auto_play=true&visual=false&color=%23efeee9&show_comments=false`, height: 166, name: 'SoundCloud' };
+    }
+    return null;
+  }
+
+  function clearLink() {
+    if (!linkActive) return;
+    linkActive = false;
+    if (linkEmbed) linkEmbed.innerHTML = '';
+    if (linkPanel) linkPanel.classList.remove('has-embed');
+    setLinkStatus('');
+  }
+
+  async function connectTabAudio() {
+    if (!canCaptureTab) { setLinkStatus('Tu navegador no deja compartir el audio de la pestaña. Usa el micrófono.'); return; }
+    disconnectSource();
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include',
+      });
+      if (!stream.getAudioTracks().length) {
+        stream.getTracks().forEach(t => t.stop());
+        setLinkStatus('No se compartió el audio. Elige "Esta pestaña" y activa "Compartir audio de la pestaña".');
+        return;
+      }
+      stream.getVideoTracks().forEach(t => { t.enabled = false; });   // solo nos interesa el sonido
+      makeAnalyser();
+      await audio.context.resume();
+      audio.stream = stream;
+      audio.source = audio.context.createMediaStreamSource(stream);
+      audio.source.connect(audio.analyser);   // sin conectar a las bocinas: evita eco
+      stream.getAudioTracks()[0].addEventListener('ended', () => setLinkStatus('Se dejó de compartir el audio.'));
+      setLinkStatus('✦ Conectado: el visual está escuchando la canción.');
+    } catch (err) {
+      setLinkStatus(err && err.name === 'NotAllowedError' ? 'Cancelaste el permiso para compartir el audio.' : 'No se pudo conectar el audio de la pestaña.');
+    }
+  }
+
+  async function connectMic() {
+    disconnectSource();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      makeAnalyser();
+      await audio.context.resume();
+      audio.stream = stream;
+      audio.source = audio.context.createMediaStreamSource(stream);
+      audio.source.connect(audio.analyser);
+      setLinkStatus('✦ Micrófono activo: sube el volumen de tus bocinas.');
+    } catch (_) {
+      setLinkStatus('No se pudo usar el micrófono.');
+    }
+  }
+
+  document.getElementById('secret-link-open')?.addEventListener('click', () => {
+    linkPanel.hidden = !linkPanel.hidden;
+    if (!linkPanel.hidden) linkInput.focus();
+  });
+  document.getElementById('secret-link-close')?.addEventListener('click', () => { linkPanel.hidden = true; });
+
+  linkForm?.addEventListener('submit', e => {
+    e.preventDefault();
+    const embed = embedFromUrl(linkInput.value);
+    if (!embed) { setLinkStatus('Pega un link de YouTube, SoundCloud o Spotify.'); return; }
     disconnectSource();
     if (music) music.pause();
-    makeAnalyser();
-    audio.context.resume().catch(() => {});
-    const player = new Audio(URL.createObjectURL(file));
-    player.loop = true;
-    audio.player = player;
-    secretCurrent = 'custom';
-    audio.source = audio.context.createMediaElementSource(player);
-    audio.source.connect(audio.analyser);
-    audio.source.connect(audio.context.destination);
-    player.addEventListener('playing', markSecretTrack);
-    player.addEventListener('pause', markSecretTrack);
-    player.play().catch(() => {});
-    if (secretFileName) secretFileName.textContent = file.name.replace(/\.[^.]+$/, '');
-    secretFile.value = '';
+    linkActive = true;
+    secretCurrent = 'link';
+    linkEmbed.innerHTML = '';
+    const frame = document.createElement('iframe');
+    frame.src = embed.src;
+    frame.height = embed.height;
+    frame.title = `Reproductor de ${embed.name}`;
+    frame.allow = 'autoplay; encrypted-media; clipboard-write; picture-in-picture; fullscreen';
+    frame.loading = 'eager';
+    linkEmbed.appendChild(frame);
+    linkPanel.classList.add('has-embed');
+    linkConnect.hidden = !canCaptureTab;
+    setLinkStatus(canCaptureTab
+      ? `Dale play en ${embed.name} y luego "Conectar al visual".`
+      : `Dale play en ${embed.name} y usa el micrófono para que el visual reaccione.`);
+    markSecretTrack();
   });
+  linkConnect?.addEventListener('click', connectTabAudio);
+  linkMic?.addEventListener('click', connectMic);
+
   if (music) { music.addEventListener('play', markSecretTrack); music.addEventListener('pause', markSecretTrack); }
 
   if (secret && secretPhoto) {

@@ -94,3 +94,12 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Quitar el texto "Zona secreta".
     - Agregar sliders para controlar la intensidad, la cantidad y el movimiento de los visuales.
     - Agregar la opción "Escoge tu audio" para usar cualquier canción propia.
+20. **"Elige un audio" solo en el visualizer**
+    - Quitar la opción "o elige un audio" de las secciones de los artistas; ahora solo existe dentro de la zona secreta.
+21. **Audio desde YouTube, SoundCloud o Spotify**
+    - En la zona secreta, poder escoger una canción pegando un link de YouTube, SoundCloud o Spotify en lugar de un archivo de la computadora.
+22. **Quitar "Escoge tu audio"**
+    - Quitar la opción de elegir un archivo de la computadora en la zona secreta; quedan las 4 canciones y el link.
+23. **Visual global con scroll (descartado)**
+    - Un solo visual fijo detrás de la página principal que se queda mientras haces scroll y se va transformando en el visual de cada sección: Oliver (cuadrados beige y puntos), Romy (anillos y rayos neón), Jamie XX (ondas) y El regreso (cuadrados de ondas en blanco y negro).
+    - Después se pidió regresarlo a como estaba: cada sección vuelve a tener su propio visual.
