@@ -62,6 +62,7 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
    - Se probó un visual único que cambiaba con el scroll, pero se descartó.
 
 5. **Menú y celular**
+   - Barra de menú siempre visible arriba; "THE XX" regresa al inicio.
    - Menú de tres rayas en celular, fijo durante todo el recorrido, con hover en ambos menús.
    - En celular todo queda centrado y no aparece nada del modo teclado.
 

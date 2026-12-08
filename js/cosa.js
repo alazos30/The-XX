@@ -978,6 +978,13 @@
     button.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
   };
   button.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  // "THE XX" siempre regresa al inicio (y cierra el menú si está abierto)
+  document.querySelector('.wordmark')?.addEventListener('click', e => {
+    e.preventDefault();
+    setOpen(false);
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', location.pathname + location.search);
+  });
   nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
   window.addEventListener('resize', () => { if (window.innerWidth > 800) setOpen(false); });
