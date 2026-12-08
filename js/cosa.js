@@ -183,6 +183,40 @@
     music.addEventListener('pause', updateToggle);
   }
 
+  // ---------- Cursor / toques: las partículas se apartan ----------
+  // hover = cursor presente (computadora); burst = empujón de un clic o toque (móvil)
+  const pointer = { x: -9999, y: -9999, hover: 0, burst: 0, tap: -1e9, mouse: false };
+  window.addEventListener('pointermove', e => {
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    if (e.pointerType === 'mouse') { pointer.mouse = true; pointer.hover = 1; }
+  }, { passive: true });
+  window.addEventListener('pointerdown', e => {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.tap = performance.now();
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { pointer.mouse = false; });
+
+  // el empujón del clic/toque y la presencia del cursor se desvanecen poco a poco
+  function updatePointer() {
+    pointer.burst = Math.exp(-(performance.now() - pointer.tap) / 220);
+    pointer.hover += ((pointer.mouse ? 1 : 0) - pointer.hover) * .1;
+  }
+
+  function repel(p, dot) {
+    // fuerza en coordenadas de la pantalla, convertida a las del canvas
+    const rect = p.canvas.getBoundingClientRect();
+    const px = pointer.x - rect.left, py = pointer.y - rect.top;
+    const x = p.width * (.5 + dot.x), y = p.height * (.5 + dot.y);
+    const dx = x - px, dy = y - py;
+    const dist = Math.hypot(dx, dy) || 1;
+    const hoverR = 150, burstR = 260;
+    let force = 0;
+    if (pointer.hover > .01 && dist < hoverR) force += (1 - dist / hoverR) ** 2 * 1.2 * pointer.hover;
+    if (pointer.burst > .01 && dist < burstR) force += (1 - dist / burstR) * 9 * pointer.burst;
+    if (!force) return;
+    dot.vx += (dx / dist) * force / p.width;
+    dot.vy += (dy / dist) * force / p.height;
+  }
+
   const baseSketch = (profile) => (p) => {
     let active = false;
     let phase = 0;
@@ -195,7 +229,7 @@
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
       p.noiseSeed(profile === 'oliver' ? 8 : profile === 'romy' ? 22 : 36);
       particles = Array.from({ length: 34 }, (_, i) => ({
-        x: p.random(-.5, .5), y: p.random(-.5, .5), speed: p.random(.002, .012), offset: i * .22,
+        x: p.random(-.5, .5), y: p.random(-.5, .5), vx: 0, vy: 0, speed: p.random(.002, .012), offset: i * .22,
       }));
       const observer = new IntersectionObserver(entries => {
         active = entries[0].isIntersecting;
@@ -214,6 +248,7 @@
       const energy = readLevel();
       phase += .005 + energy * (profile === 'jamie' ? .09 : .045);
       const center = nameCenter(p, profile);
+      updatePointer();
       if (profile === 'oliver') drawOliver(p, energy, phase, particles, center);
       if (profile === 'romy') drawRomy(p, energy, phase, center);
       if (profile === 'jamie') drawJamie(p, energy, phase);
@@ -248,8 +283,12 @@
     particles.forEach((dot, i) => {
       dot.x += Math.sin(phase + dot.offset) * dot.speed * (1 + energy * 6);
       dot.y += Math.cos(phase * .8 + dot.offset) * dot.speed * (1 + energy * 6);
-      if (Math.abs(dot.x) > .48) dot.x *= -.95;
-      if (Math.abs(dot.y) > .48) dot.y *= -.95;
+      // se apartan del cursor o del toque, con inercia suave
+      repel(p, dot);
+      dot.vx *= .9; dot.vy *= .9;
+      dot.x += dot.vx; dot.y += dot.vy;
+      if (Math.abs(dot.x) > .48) { dot.x = Math.sign(dot.x) * .48; dot.vx *= -.6; }
+      if (Math.abs(dot.y) > .48) { dot.y = Math.sign(dot.y) * .48; dot.vy *= -.6; }
       // Puntos más brillantes: color más claro, opacidad alta y un halo suave alrededor
       const x = p.width * (.5 + dot.x), y = p.height * (.5 + dot.y);
       const size = 1.5 + energy * 5;
@@ -430,7 +469,7 @@
       p.createCanvas(window.innerWidth, window.innerHeight).elt.setAttribute('aria-hidden', 'true');
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
       st.sparks = Array.from({ length: 160 }, () => ({
-        a: p.random(p.TWO_PI), r: p.random(.05, .75), s: p.random(.0006, .003), tw: p.random(100), z: p.random(.6, 1.6),
+        a: p.random(p.TWO_PI), r: p.random(.05, .75), ox: 0, oy: 0, vx: 0, vy: 0, s: p.random(.0006, .003), tw: p.random(100), z: p.random(.6, 1.6),
       }));
       p.background(8, 8, 8);
     };
@@ -483,7 +522,8 @@
       // Forma principal: anillos que se repiten hacia afuera y cambian de figura
       const rings = Math.max(3, Math.round(5 + 7 * N)), samples = 180;
       const neon = [[21, 255, 140], [0, 199, 255], [245, 54, 183]];
-      p.rotate(now * .05 + Math.sin(now * .3) * .1 * w[0]);
+      const rot = now * .05 + Math.sin(now * .3) * .1 * w[0];
+      p.rotate(rot);
       for (let k = 0; k < rings; k++) {
         const step = (k + st.grow) % rings;
         const life = 1 - step / rings;
@@ -509,11 +549,25 @@
       // Chispas que orbitan y titilan (los puntos de Oliver, ahora en todos los colores)
       p.noStroke();
       const sparkCount = Math.round(20 + 70 * N);
+      // cursor / toque llevado al marco girado del visual, para que las chispas lo esquiven
+      updatePointer();
+      const cos = Math.cos(-rot), sin = Math.sin(-rot);
+      const qx = pointer.x - W / 2, qy = pointer.y - H / 2;
+      const mx = qx * cos - qy * sin, my = qx * sin + qy * cos;
       st.sparks.forEach((sp, i) => {
         if (i >= sparkCount) return;
         sp.a += sp.s * (1 + e * 6) * M * (i % 2 ? 1 : -1);
         const r = unit * sp.r * (1 + Math.sin(now * .4 + sp.tw) * .06 + e * .15);
-        const x = Math.cos(sp.a) * r, y = Math.sin(sp.a) * r * (1 - w[2] * .45);
+        const bx = Math.cos(sp.a) * r, by = Math.sin(sp.a) * r * (1 - w[2] * .45);
+        // se apartan del cursor (suave) o salen disparadas con un clic / toque
+        const dx = bx + sp.ox - mx, dy = by + sp.oy - my, d = Math.hypot(dx, dy) || 1;
+        let f = 0;
+        if (pointer.hover > .01 && d < 170) f += (1 - d / 170) ** 2 * 2.2 * pointer.hover;
+        if (pointer.burst > .01 && d < 300) f += (1 - d / 300) * 14 * pointer.burst;
+        sp.vx += dx / d * f; sp.vy += dy / d * f;
+        sp.vx = (sp.vx - sp.ox * .02) * .88; sp.vy = (sp.vy - sp.oy * .02) * .88;   // regresan poco a poco
+        sp.ox += sp.vx; sp.oy += sp.vy;
+        const x = bx + sp.ox, y = by + sp.oy;
         const tw = .5 + .5 * Math.sin(now * 3 + sp.tw);
         const c = mixColor(w, [[255, 246, 225], neon[i % 3], [255, 255, 255]]);
         const size = (1.2 + e * 4) * sp.z;

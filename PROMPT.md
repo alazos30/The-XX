@@ -103,3 +103,9 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
 23. **Visual global con scroll (descartado)**
     - Un solo visual fijo detrás de la página principal que se queda mientras haces scroll y se va transformando en el visual de cada sección: Oliver (cuadrados beige y puntos), Romy (anillos y rayos neón), Jamie XX (ondas) y El regreso (cuadrados de ondas en blanco y negro).
     - Después se pidió regresarlo a como estaba: cada sección vuelve a tener su propio visual.
+24. **Favicon**
+    - Agregar un ícono de pestaña: una × blanca sobre negro (también como ícono de iPhone).
+25. **Partículas que esquivan el cursor**
+    - Los puntos de Oliver se apartan del cursor; en celular, cada toque los empuja como una onda.
+26. **Lo mismo en el easter egg**
+    - Las chispas de la zona secreta también esquivan el cursor y salen disparadas con un clic o toque, y luego regresan a su órbita.
