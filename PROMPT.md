@@ -90,3 +90,7 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Al picar la foto de la banda del inicio, se abre una zona secreta con un visual audioreactivo que combina los tres universos de manera fluida, como magia.
 18. **Canciones en la zona secreta**
     - Poder cambiar entre las 4 canciones (Intro, Oliver, Romy y Jamie XX) dentro de la zona secreta.
+19. **Ajustes de la zona secreta**
+    - Quitar el texto "Zona secreta".
+    - Agregar sliders para controlar la intensidad, la cantidad y el movimiento de los visuales.
+    - Agregar la opción "Escoge tu audio" para usar cualquier canción propia.

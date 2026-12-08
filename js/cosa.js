@@ -435,13 +435,26 @@
 
   const mixColor = (w, cols) => [0, 1, 2].map(c => w[0] * cols[0][c] + w[1] * cols[1][c] + w[2] * cols[2][c]);
 
+  // Sliders de la zona secreta (0–100, 50 = normal → factor 0–2)
+  const secretCtl = { intensity: 1, amount: 1, motion: 1 };
+  document.querySelectorAll('.secret-slider input').forEach(input => {
+    const update = () => {
+      secretCtl[input.dataset.ctl] = Number(input.value) / 50;
+      input.style.setProperty('--fill', `${input.value}%`);
+      const out = input.closest('.secret-slider').querySelector('output');
+      if (out) out.textContent = input.value;
+    };
+    input.addEventListener('input', update);
+    update();
+  });
+
   const secretP5 = (p) => {
-    const st = { e: 0, t: 0, travel: 0, grow: 0, last: 0, sparks: [] };
+    const st = { e: 0, t: 0, travel: 0, grow: 0, last: 0, clock: 0, sparks: [] };
 
     p.setup = () => {
       p.createCanvas(window.innerWidth, window.innerHeight).elt.setAttribute('aria-hidden', 'true');
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
-      st.sparks = Array.from({ length: 90 }, () => ({
+      st.sparks = Array.from({ length: 160 }, () => ({
         a: p.random(p.TWO_PI), r: p.random(.05, .75), s: p.random(.0006, .003), tw: p.random(100), z: p.random(.6, 1.6),
       }));
       p.background(8, 8, 8);
@@ -449,11 +462,16 @@
     p.windowResized = () => { p.resizeCanvas(window.innerWidth, window.innerHeight); p.background(8, 8, 8); };
 
     p.draw = () => {
-      const now = p.millis() * .001;
-      const dt = Math.min(now - (st.last || now), .05);
-      st.last = now;
+      // Controles: intensidad, cantidad y movimiento (1 = valor original)
+      const I = secretCtl.intensity, N = secretCtl.amount, M = secretCtl.motion;
+      const A = .25 + .75 * I;                       // multiplicador de brillo
+      const real = p.millis() * .001;
+      const dt = Math.min(real - (st.last || real), .05) * M;
+      st.last = real;
+      st.clock += dt;
+      const now = st.clock;                          // reloj que acelera o frena con "movimiento"
       st.e += (readLevel() - st.e) * .07;
-      const e = st.e;
+      const e = st.e * (.4 + .6 * I);                // más intensidad = reacciona más al sonido
       st.t += dt * (.055 + e * .08);          // ciclo de transformación (lento y continuo)
       st.travel += dt * (1 + e * 3.5);
       st.grow += dt * (.18 + e * .5);
@@ -474,10 +492,10 @@
 
       // Ondas de fondo (Jamie XX) que se desvanecen según su peso
       if (w[2] > .02) {
-        const lines = 16, step = Math.max(10, W / 120);
+        const lines = Math.round(6 + 10 * N), step = Math.max(10, W / 120);
         for (let i = 0; i < lines; i++) {
           const y0 = (i / (lines - 1) - .5) * H * .9;
-          p.stroke(245, 244, 239, (14 + e * 30) * w[2]);
+          p.stroke(245, 244, 239, (14 + e * 30) * w[2] * A);
           p.strokeWeight(.8);
           p.beginShape();
           for (let x = -W / 2 - step; x <= W / 2 + step; x += step) {
@@ -488,16 +506,16 @@
       }
 
       // Forma principal: anillos que se repiten hacia afuera y cambian de figura
-      const rings = 12, samples = 180;
+      const rings = Math.max(3, Math.round(5 + 7 * N)), samples = 180;
       const neon = [[21, 255, 140], [0, 199, 255], [245, 54, 183]];
       p.rotate(now * .05 + Math.sin(now * .3) * .1 * w[0]);
       for (let k = 0; k < rings; k++) {
         const step = (k + st.grow) % rings;
         const life = 1 - step / rings;
-        const R = unit * (.04 + step * .038) * (1 + e * .35);
+        const R = unit * (.04 + step * (.456 / rings)) * (1 + e * .35);
         const col = mixColor(w, [[232, 222, 201], neon[k % 3], [245, 244, 239]]);
-        p.stroke(col[0], col[1], col[2], (30 + life * 120) * (.7 + e * .6));
-        p.strokeWeight(.7 + life * 1.3 + e);
+        p.stroke(col[0], col[1], col[2], (30 + life * 120) * (.7 + e * .6) * A);
+        p.strokeWeight((.7 + life * 1.3 + e) * (.6 + .4 * I));
         const waveAmp = R * (.03 + w[2] * .16) * (.4 + e * 1.6) + w[1] * R * .02;
         const lobes = 6 + (k % 3) * 2;
         p.beginShape();
@@ -515,20 +533,22 @@
 
       // Chispas que orbitan y titilan (los puntos de Oliver, ahora en todos los colores)
       p.noStroke();
+      const sparkCount = Math.round(20 + 70 * N);
       st.sparks.forEach((sp, i) => {
-        sp.a += sp.s * (1 + e * 6) * (i % 2 ? 1 : -1);
+        if (i >= sparkCount) return;
+        sp.a += sp.s * (1 + e * 6) * M * (i % 2 ? 1 : -1);
         const r = unit * sp.r * (1 + Math.sin(now * .4 + sp.tw) * .06 + e * .15);
         const x = Math.cos(sp.a) * r, y = Math.sin(sp.a) * r * (1 - w[2] * .45);
         const tw = .5 + .5 * Math.sin(now * 3 + sp.tw);
         const c = mixColor(w, [[255, 246, 225], neon[i % 3], [255, 255, 255]]);
         const size = (1.2 + e * 4) * sp.z;
-        p.fill(c[0], c[1], c[2], 26 * tw); p.circle(x, y, size * 5);
-        p.fill(c[0], c[1], c[2], 200 * tw); p.circle(x, y, size);
+        p.fill(c[0], c[1], c[2], 26 * tw * A); p.circle(x, y, size * 5);
+        p.fill(c[0], c[1], c[2], Math.min(255, 200 * tw * A)); p.circle(x, y, size);
       });
 
       // Núcleo de luz que late con la música
       for (let g = 4; g > 0; g--) {
-        p.fill(255, 250, 240, (8 + e * 30) / g);
+        p.fill(255, 250, 240, (8 + e * 30) / g * A);
         p.circle(0, 0, unit * (.05 + e * .14) * g);
       }
       p.pop();
@@ -614,7 +634,31 @@
     markSecretTrack();
   }
 
-  secretTracks.forEach(b => b.addEventListener('click', () => playSecretTrack(b)));
+  document.querySelectorAll('button.secret-track').forEach(b => b.addEventListener('click', () => playSecretTrack(b)));
+
+  // "Escoge tu audio": cualquier canción de tu dispositivo
+  const secretFile = document.getElementById('secret-file');
+  const secretFileName = document.getElementById('secret-file-name');
+  if (secretFile) secretFile.addEventListener('change', () => {
+    const file = secretFile.files[0];
+    if (!file) return;
+    disconnectSource();
+    if (music) music.pause();
+    makeAnalyser();
+    audio.context.resume().catch(() => {});
+    const player = new Audio(URL.createObjectURL(file));
+    player.loop = true;
+    audio.player = player;
+    secretCurrent = 'custom';
+    audio.source = audio.context.createMediaElementSource(player);
+    audio.source.connect(audio.analyser);
+    audio.source.connect(audio.context.destination);
+    player.addEventListener('playing', markSecretTrack);
+    player.addEventListener('pause', markSecretTrack);
+    player.play().catch(() => {});
+    if (secretFileName) secretFileName.textContent = file.name.replace(/\.[^.]+$/, '');
+    secretFile.value = '';
+  });
   if (music) { music.addEventListener('play', markSecretTrack); music.addEventListener('pause', markSecretTrack); }
 
   if (secret && secretPhoto) {
