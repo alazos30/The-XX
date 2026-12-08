@@ -123,3 +123,11 @@ De cada uno de las secciones de integrantes genera un sketch en p5.js, que sea a
     - Poder recorrer y leer toda la página solo con Tab: cada bloque de texto es una parada, se centra en pantalla y se marca con un contorno; enlace "Saltar al contenido"; el Tab se queda dentro del aviso, el menú de móvil y el About me. La zona secreta (easter egg) se queda fuera.
 33. **Lectura con teclado solo si se pide**
     - El modo de lectura con Tab solo se activa si el usuario lo pide (botón "Activar lectura con teclado" que aparece con el primer Tab) y solo se detiene en las partes importantes: títulos, descripciones y álbumes.
+34. **Ajustes en móvil y Oliver**
+    - Quitar lo del tabulador en celular, y que las partículas de Oliver no se vayan a las esquinas.
+35. **Órbitas de Oliver y sin "Saltar al contenido"**
+    - Las partículas de Oliver rodean el cuadro principal en órbitas que llegan a toda su sección; se quitó el botón "Saltar al contenido".
+36. **Más partículas en Oliver**
+    - Más puntos brillantes visibles alrededor del cuadro de Oliver.
+37. **Pausa que continúa y loop**
+    - Al pausar y volver a dar play en cualquier botón de reproducir, la canción continúa donde se quedó, y todas las canciones se repiten en loop.

@@ -29,8 +29,11 @@
     }
     if (audio.player) {
       audio.player.pause();
-      audio.player.removeAttribute('src');
-      audio.player.load();
+      // las canciones guardadas solo se pausan: así continúan donde se quedaron
+      if (!audio.player._cached) {
+        audio.player.removeAttribute('src');
+        audio.player.load();
+      }
       audio.player = null;
     }
     document.querySelectorAll('.audio-button').forEach(button => {
@@ -43,6 +46,34 @@
     });
   }
 
+  // ---------- Canciones guardadas: cada una conserva su posición y suena en loop ----------
+  // Se crea un solo reproductor por canción (la clave es su primer archivo), así que
+  // pausar y volver a dar play continúa donde se quedó, desde cualquier botón.
+  const tracks = new Map();
+  function getTrack(srcList) {
+    const sources = String(srcList).split(',');
+    const key = sources[0];
+    if (tracks.has(key)) return tracks.get(key);
+    const player = new Audio();
+    player.loop = true;
+    player.preload = 'auto';
+    player._cached = true;
+    let index = 0;
+    player.addEventListener('error', () => {
+      if (index < sources.length) { player.src = sources[index++]; player.play().catch(() => {}); }
+    });
+    player.src = sources[index++];
+    if (/^https?:$/.test(location.protocol)) {
+      makeAnalyser();
+      const node = audio.context.createMediaElementSource(player);
+      node.connect(audio.analyser);
+      node.connect(audio.context.destination);
+    }
+    const track = { player, key };
+    tracks.set(key, track);
+    return track;
+  }
+
   // ---------- Canción de cada artista (sound/<nombre>.mp3 o .m4a) ----------
   function playSong(profile, button) {
     const wasActive = button.classList.contains('is-active');
@@ -50,38 +81,18 @@
     if (music) music.pause();
     if (wasActive) { setStatus(profile, 'Canción en pausa.'); return; }
 
-    const sources = button.dataset.song.split(',');
     const canAnalyse = /^https?:$/.test(location.protocol);
-    const player = new Audio();
-    player.loop = true;
+    const { player } = getTrack(button.dataset.song);
     audio.player = player;
-    let index = 0;
-
-    const tryNext = () => {
+    if (audio.context) audio.context.resume().catch(() => {});
+    const onPlaying = () => {
       if (audio.player !== player) return;
-      if (index >= sources.length) {
-        disconnectSource();
-        setStatus(profile, `No encontré la canción. Guárdala como ${sources[0]}`);
-        return;
-      }
-      player.src = sources[index++];
-      player.play().catch(() => {});
-    };
-    player.addEventListener('error', tryNext);
-    player.addEventListener('playing', () => {
       button.classList.add('is-active');
       button.textContent = '❚❚ Pausar canción';
       setStatus(profile, canAnalyse ? 'Reproduciendo. El fondo reacciona a la canción.' : 'Reproduciendo. Abre la página con un servidor local para que el fondo reaccione.');
-    });
-
-    if (canAnalyse) {
-      makeAnalyser();
-      audio.source = audio.context.createMediaElementSource(player);
-      audio.source.connect(audio.analyser);
-      audio.source.connect(audio.context.destination);
-      audio.context.resume().catch(() => {});
-    }
-    tryNext();
+    };
+    player.addEventListener('playing', onPlaying, { once: true });
+    player.play().catch(() => setStatus(profile, `No encontré la canción. Guárdala como ${button.dataset.song.split(',')[0]}`));
   }
 
   document.querySelectorAll('.song-button').forEach(button => {
@@ -201,11 +212,10 @@
     pointer.hover += ((pointer.mouse ? 1 : 0) - pointer.hover) * .1;
   }
 
-  function repel(p, dot) {
-    // fuerza en coordenadas de la pantalla, convertida a las del canvas
+  // empuja un punto (en píxeles del canvas) lejos del cursor o del toque
+  function repel(p, dot, x, y) {
     const rect = p.canvas.getBoundingClientRect();
     const px = pointer.x - rect.left, py = pointer.y - rect.top;
-    const x = p.width * (.5 + dot.x), y = p.height * (.5 + dot.y);
     const dx = x - px, dy = y - py;
     const dist = Math.hypot(dx, dy) || 1;
     const hoverR = 150, burstR = 260;
@@ -213,8 +223,8 @@
     if (pointer.hover > .01 && dist < hoverR) force += (1 - dist / hoverR) ** 2 * 1.2 * pointer.hover;
     if (pointer.burst > .01 && dist < burstR) force += (1 - dist / burstR) * 9 * pointer.burst;
     if (!force) return;
-    dot.vx += (dx / dist) * force / p.width;
-    dot.vy += (dy / dist) * force / p.height;
+    dot.vx += (dx / dist) * force * 6;
+    dot.vy += (dy / dist) * force * 6;
   }
 
   const baseSketch = (profile) => (p) => {
@@ -228,8 +238,10 @@
       canvas.elt.setAttribute('aria-hidden', 'true');
       p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
       p.noiseSeed(profile === 'oliver' ? 8 : profile === 'romy' ? 22 : 36);
-      particles = Array.from({ length: 34 }, (_, i) => ({
-        x: p.random(-.5, .5), y: p.random(-.5, .5), vx: 0, vy: 0, speed: p.random(.002, .012), offset: i * .22,
+      particles = Array.from({ length: profile === 'oliver' ? 110 : 34 }, (_, i) => ({
+        // órbitas alrededor del cuadro principal, desde cerca hasta las orillas de la sección
+        a: p.random(p.TWO_PI), rf: Math.pow(p.random(), 1.15), w: p.random(.6, 1.4) * (i % 3 ? 1 : -1),
+        ox: 0, oy: 0, vx: 0, vy: 0, speed: p.random(.002, .012), offset: i * .22,
       }));
       const observer = new IntersectionObserver(entries => {
         active = entries[0].isIntersecting;
@@ -281,16 +293,19 @@
     p.rect(0, 0, unit * (.16 + flash * .36), unit * (.16 + flash * .36));
     p.pop();
     particles.forEach((dot, i) => {
-      dot.x += Math.sin(phase + dot.offset) * dot.speed * (1 + energy * 6);
-      dot.y += Math.cos(phase * .8 + dot.offset) * dot.speed * (1 + energy * 6);
-      // se apartan del cursor o del toque, con inercia suave
-      repel(p, dot);
-      dot.vx *= .9; dot.vy *= .9;
-      dot.x += dot.vx; dot.y += dot.vy;
-      if (Math.abs(dot.x) > .48) { dot.x = Math.sign(dot.x) * .48; dot.vx *= -.6; }
-      if (Math.abs(dot.y) > .48) { dot.y = Math.sign(dot.y) * .48; dot.vy *= -.6; }
+      // Rodean el cuadro de Oliver: cada punto gira en su propia órbita alrededor del nombre
+      // y las órbitas llegan hasta las orillas de la sección.
+      const rMin = unit * 1.9, rMax = Math.hypot(p.width, p.height) * .5;
+      dot.a += dot.w * dot.speed * .35 * (1 + energy * 6);
+      const r = rMin + (rMax - rMin) * dot.rf + Math.sin(phase * 1.3 + dot.offset * 4) * unit * .35;
+      const bx = cx + Math.cos(dot.a) * r * 1.15, by = cy + Math.sin(dot.a) * r * .85;
+      // se apartan del cursor o del toque y luego regresan a su órbita
+      repel(p, dot, bx + dot.ox, by + dot.oy);
+      dot.vx = (dot.vx - dot.ox * .015) * .9; dot.vy = (dot.vy - dot.oy * .015) * .9;
+      dot.ox += dot.vx; dot.oy += dot.vy;
       // Puntos más brillantes: color más claro, opacidad alta y un halo suave alrededor
-      const x = p.width * (.5 + dot.x), y = p.height * (.5 + dot.y);
+      const x = bx + dot.ox, y = by + dot.oy;
+      if (x < -20 || y < -20 || x > p.width + 20 || y > p.height + 20) return;
       const size = 1.5 + energy * 5;
       const twinkle = .75 + .25 * Math.sin(phase * 6 + dot.offset * 9);
       const bright = i % 4 === 0;
@@ -665,23 +680,19 @@
     audio.context.resume().catch(() => {});
     if (key === 'intro') {
       routeMusic();
-      music.currentTime = 0;
       music.play().catch(() => {}).finally(markSecretTrack);
       secretCurrent = 'intro';
       return;
     }
     if (music) music.pause();
-    const player = new Audio(button.dataset.src);
-    player.loop = true;
+    const { player } = getTrack(button.dataset.src);
     audio.player = player;
     secretCurrent = key;
-    if (/^https?:$/.test(location.protocol)) {
-      audio.source = audio.context.createMediaElementSource(player);
-      audio.source.connect(audio.analyser);
-      audio.source.connect(audio.context.destination);
+    if (!player._secretMarks) {
+      player._secretMarks = true;
+      player.addEventListener('playing', markSecretTrack);
+      player.addEventListener('pause', markSecretTrack);
     }
-    player.addEventListener('playing', markSecretTrack);
-    player.addEventListener('pause', markSecretTrack);
     player.play().catch(() => {});
     markSecretTrack();
   }
@@ -922,15 +933,9 @@
     if (music) music.pause();
     makeAnalyser();
     audio.context.resume().catch(() => {});
-    const player = new Audio('sound/waited.mp3');
-    player.loop = true;
+    const { player } = getTrack('sound/waited.mp3');
     audio.player = player;
     alecPlayer = player;
-    if (/^https?:$/.test(location.protocol)) {
-      audio.source = audio.context.createMediaElementSource(player);
-      audio.source.connect(audio.analyser);
-      audio.source.connect(audio.context.destination);
-    }
     player.play().catch(() => {});
     document.getElementById('alec-close').focus({ preventScroll: true });
   }
@@ -994,6 +999,11 @@
   const main = document.querySelector('main');
   const alec = document.getElementById('alec');
   const kbButton = document.getElementById('kb-mode');
+  // En celular (pantalla táctil) no hay tabulador: se quita todo lo del modo teclado
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (touch) {
+    kbButton?.remove();
+  }
   let readMode = false;
 
   function setReadMode(on) {

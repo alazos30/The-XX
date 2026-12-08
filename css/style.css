@@ -317,3 +317,4 @@ main:focus{outline:none}
 .skip-link{border:0;cursor:pointer}
 .skip-link#skip-link{left:auto;right:16px}
 @media(max-width:800px){.skip-link#skip-link{right:auto;left:16px;top:calc(env(safe-area-inset-top,0px) + 64px)}}
+@media(hover:none) and (pointer:coarse){.skip-link{display:none}}
